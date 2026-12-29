@@ -605,11 +605,14 @@
         <button class="tab-btn active" onclick="switchTab('listings', this)">My Listings</button>
         <button class="tab-btn" onclick="switchTab('offers', this)">Offers Received</button>
         <button class="tab-btn" onclick="switchTab('messages', this)">Messages</button>
+        <button class="tab-btn" onclick="switchTab('pending', this)">⏳ Pending</button>
       </div>
 
       <div class="tab-pane active" id="tab-listings"></div>
       <div class="tab-pane" id="tab-offers"></div>
       <div class="tab-pane" id="tab-messages"></div>
+      <div class="tab-pane" id="tab-pending"></div>
+
 
       <div style="display:flex; justify-content:flex-end; margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModal('profileModal')">Close</button>
@@ -1532,6 +1535,48 @@
           `;
         }).join("");
       }
+            // Load Pending Deals (trades you accepted OR others accepted from you)
+      const pendingRows = await sbFetch(`offers?or=(sender.ilike.${u},trade_owner.ilike.${u})&status=eq.pending_deal&order=created_at.desc`);
+      const pendingPane = document.getElementById("tab-pending");
+      if (!pendingRows || !pendingRows.length) {
+        pendingPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No pending trades right now.</p>`;
+      } else {
+        pendingPane.innerHTML = pendingRows.map(p => {
+          const iAccepted = p.sender.toLowerCase() === currentUser.username.toLowerCase();
+          const otherTrader = iAccepted ? p.trade_owner : p.sender;
+          const safeOther = otherTrader.replace(/'/g, "\\'");
+          const payload = p.offered_pet || {};
+          const leftPets = payload.offer_pets || normalizePetList(p.offered_pet);
+          const rightPets = payload.want_pets || [];
+
+          return `
+            <div class="list-item" style="flex-direction:column; align-items:stretch; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.84rem; font-weight:800; color:var(--pink-dark);">
+                  ${iAccepted ? `You accepted @${otherTrader}'s trade` : `@${otherTrader} accepted your trade`}
+                </span>
+                <span style="font-size:0.72rem; font-weight:800; background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:999px;">PENDING</span>
+              </div>
+
+              <div class="trade-boxes">
+                <div class="side-box">
+                  <div class="side-label">TRADING (${leftPets.length})</div>
+                  ${renderSidePets(leftPets)}
+                </div>
+                <div class="side-box">
+                  <div class="side-label">LOOKING FOR (${rightPets.length})</div>
+                  ${rightPets.length ? renderSidePets(rightPets) : `<div style="font-size:0.8rem; font-weight:700; color:var(--muted); padding:10px;">Offer</div>`}
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn btn-outline btn-sm" onclick="openMsgModal('${safeOther}')">💬 Message</button>
+                <button class="btn btn-success btn-sm" onclick="openAcceptedModal(${p.id}, ${p.trade_id || 'null'}, '${safeOther}')">🎮 Username / Complete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
     }
 
     async function markTraded(id) {
@@ -1556,12 +1601,41 @@
       });
       loadProfileData();
     }
-        let activeAcceptedDeal = null;
+            let activeAcceptedDeal = null;
     let pendingOutcomeType = null;
 
-    function acceptListingDirectly(tradeId, traderUsername) {
+    async function acceptListingDirectly(tradeId, traderUsername) {
       if (!currentUser) { openAuthModal(); return; }
-      activeAcceptedDeal = { tradeId, traderUsername };
+      const trade = allTrades.find(t => t.id === tradeId);
+      if (!trade) return;
+
+      try {
+        // Save pending deal so it shows in BOTH users' Pending tab
+        const created = await sbFetch("offers", {
+          method: "POST",
+          headers: { "Prefer": "return=representation" },
+          body: JSON.stringify({
+            trade_id: trade.id,
+            trade_owner: trade.owner,
+            sender: currentUser.username,
+            status: "pending_deal",
+            offered_pet: {
+              type: "direct_accept",
+              offer_pets: normalizePetList(trade.offer_pet),
+              want_pets: normalizePetList(trade.want_pet)
+            }
+          })
+        });
+
+        const offerId = created && created[0] ? created[0].id : null;
+        openAcceptedModal(offerId, trade.id, traderUsername);
+      } catch (e) {
+        alert("Error accepting trade: " + e.message);
+      }
+    }
+
+    function openAcceptedModal(offerId, tradeId, traderUsername) {
+      activeAcceptedDeal = { offerId, tradeId, traderUsername };
       document.getElementById("acceptedTraderUsername").textContent = traderUsername;
       document.getElementById("copyTraderBtn").textContent = "📋 Copy";
       document.getElementById("acceptTradeModal").classList.add("open");
@@ -1585,20 +1659,39 @@
 
     async function executeTradeOutcome() {
       if (!activeAcceptedDeal || !pendingOutcomeType) return;
-      const { tradeId } = activeAcceptedDeal;
+      const { offerId, tradeId } = activeAcceptedDeal;
 
       try {
-        if (pendingOutcomeType === "complete" && tradeId) {
-          await sbFetch(`trades?id=eq.${tradeId}`, {
-            method: "PATCH",
-            body: JSON.stringify({ status: "traded" })
-          });
+        if (pendingOutcomeType === "complete") {
+          if (offerId) {
+            await sbFetch(`offers?id=eq.${offerId}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "completed" })
+            });
+          }
+          if (tradeId) {
+            await sbFetch(`trades?id=eq.${tradeId}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "traded" })
+            });
+          }
+        } else {
+          if (offerId) {
+            await sbFetch(`offers?id=eq.${offerId}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "failed" })
+            });
+          }
         }
+
         closeModal("confirmOutcomeModal");
         closeModal("acceptTradeModal");
         activeAcceptedDeal = null;
         pendingOutcomeType = null;
         loadTrades();
+        if (document.getElementById("profileModal").classList.contains("open")) {
+          loadProfileData();
+        }
       } catch (e) {
         alert("Error updating trade status: " + e.message);
       }
