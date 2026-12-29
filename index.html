@@ -251,41 +251,58 @@
       justify-content: center;
       line-height: 1;
     }
+        /* Equal 50/50 split & compact icon grid like the second screenshot */
+    .trade-boxes {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .side-box {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
     .mini-pet-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 6px;
       width: 100%;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .mini-pet-cell {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: #fff;
       border: 1px solid #fce7f3;
-      border-radius: 8px;
-      padding: 4px;
-      text-align: center;
-      position: relative;
+      border-radius: 10px;
+      padding: 3px;
     }
     .mini-pet-cell img {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-    .mini-pet-name {
-      font-size: 0.65rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .mini-mods {
+      position: absolute;
+      bottom: -4px;
+      right: -3px;
       display: flex;
-      justify-content: center;
-      gap: 2px;
-      margin-top: 2px;
-      transform: scale(0.82);
+      gap: 1px;
+    }
+    .mini-mods .badge {
+      font-size: 0.55rem !important;
+      padding: 1px 3px !important;
+      border-radius: 4px !important;
+      line-height: 1 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
     }
   </style>
 </head>
@@ -653,29 +670,35 @@
       `).join("");
     }
 
-    function renderSidePets(pets) {
+        function renderSidePets(pets) {
+      const order = { M: 1, N: 2, F: 3, R: 4 };
+      const sortMods = (mods) => [...(mods || [])].sort((a, b) => (order[a] || 9) - (order[b] || 9));
+
       if (pets.length === 1) {
         const p = pets[0];
         return `
-          <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-          <div class="pet-name">${p.name}</div>
+          <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="${p.name}" style="width:54px;height:54px;object-fit:contain;">
+          <div class="pet-name" style="font-size:0.85rem; margin-top:4px;">${p.name}</div>
           <div class="badges">${renderBadges(p)}</div>
         `;
       }
-      const shown = pets.slice(0, 6);
-      const extra = pets.length - shown.length;
+
       return `
         <div class="mini-pet-grid">
-          ${shown.map(p => `
-            <div class="mini-pet-cell" title="${p.name}">
-              <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-              <div class="mini-pet-name">${p.name}</div>
-              <div class="mini-mods">${(p.mods || []).map(m => `<span class="badge b-${m}">${m}</span>`).join("")}</div>
-            </div>
-          `).join("")}
-        </div>
-        <div style="font-size:0.72rem; font-weight:800; color:var(--pink-dark); margin-top:6px;">
-          ${pets.length} pets total ${extra > 0 ? `(+${extra} more)` : ""}
+          ${pets.map(p => {
+            const sorted = sortMods(p.mods);
+            const label = `${sorted.join("") ? sorted.join("") + " " : ""}${p.name} (${p.rarity})`;
+            return `
+              <div class="mini-pet-cell" title="${label}">
+                <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="${p.name}">
+                ${sorted.length ? `
+                  <div class="mini-mods">
+                    ${sorted.map(m => `<span class="badge b-${m}">${m}</span>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
     }
