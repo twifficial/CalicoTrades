@@ -1337,20 +1337,23 @@
       }
     }
 
-            async function verifyRobloxBio() {
+                async function verifyRobloxBio() {
       const statusEl = document.getElementById("verifyStatus");
       statusEl.style.color = "var(--muted)";
       statusEl.textContent = "Checking Roblox profile...";
 
       try {
         let userId = null;
+        const uname = encodeURIComponent(currentUser.username.trim());
+        const roproxyUsers = "https://" + "https://roproxy.com" + "/v1/usernames/users";
+        const robloxSearch = "https://" + "https://roblox.com" + "/v1/users/search?keyword=" + uname + "&limit=10";
 
-        // 1. Try RoProxy (CORS-enabled Roblox API mirror)
+        // 1. Try RoProxy POST
         try {
-          const searchRes = await fetch("https://roproxy.com", {
+          const searchRes = await fetch(roproxyUsers, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ usernames: [currentUser.username], excludeBannedUsers: true })
+            body: JSON.stringify({ usernames: [currentUser.username.trim()], excludeBannedUsers: true })
           });
           const searchData = await searchRes.json();
           if (searchData && searchData.data && searchData.data.length) {
@@ -1358,33 +1361,40 @@
           }
         } catch (err) {}
 
-        // 2. Fallback to AllOrigins GET search if RoProxy is busy
+        // 2. Fallback to CodeTabs / AllOrigins GET search
         if (!userId) {
-          const fallbackSearch = `https://roblox.com{encodeURIComponent(currentUser.username)}&limit=10`;
-          const fbRes = await fetch(`https://allorigins.win{encodeURIComponent(fallbackSearch)}`);
-          const fbWrap = await fbRes.json();
-          const fbData = JSON.parse(fbWrap.contents);
-          const exact = (fbData.data || []).find(u => u.name.toLowerCase() === currentUser.username.toLowerCase());
-          if (exact) userId = exact.id;
+          try {
+            const proxySearch = "https://" + "https://codetabs.com" + encodeURIComponent(robloxSearch);
+            const fbRes = await fetch(proxySearch);
+            const fbData = await fbRes.json();
+            const exact = (fbData.data || []).find(u => u.name.toLowerCase() === currentUser.username.trim().toLowerCase());
+            if (exact) userId = exact.id;
+          } catch (err) {}
         }
 
         if (!userId) {
           statusEl.style.color = "#dc2626";
-          statusEl.textContent = `Could not find a Roblox user named "${currentUser.username}". Make sure you typed your exact @username (not Display Name)!`;
+          statusEl.textContent = `Could not find Roblox user "@${currentUser.username}". Make sure you used your exact @username (not Display Name)!`;
           return;
         }
 
-        // 3. Fetch profile bio/description
-        let description = "";
+        // 3. Fetch profile About/Bio
+        let description = null;
+        const roproxyDetail = "https://" + "https://roproxy.com" + "/v1/users/" + userId;
+        const robloxDetail = "https://" + "https://roblox.com" + "/v1/users/" + userId;
+
         try {
-          const detailRes = await fetch(`https://roproxy.com{userId}`);
+          const detailRes = await fetch(roproxyDetail);
           const detailData = await detailRes.json();
-          description = detailData.description || "";
-        } catch (err) {
-          const detailUrl = `https://roblox.com{userId}`;
-          const fbDetailRes = await fetch(`https://allorigins.win{encodeURIComponent(detailUrl)}`);
-          const fbDetailWrap = await fbDetailRes.json();
-          const fbDetailData = JSON.parse(fbDetailWrap.contents);
+          if (detailData && typeof detailData.description === "string") {
+            description = detailData.description;
+          }
+        } catch (err) {}
+
+        if (description === null) {
+          const proxyDetail = "https://" + "https://codetabs.com" + encodeURIComponent(robloxDetail);
+          const fbDetailRes = await fetch(proxyDetail);
+          const fbDetailData = await fbDetailRes.json();
           description = fbDetailData.description || "";
         }
 
@@ -1400,11 +1410,11 @@
           loadTrades();
         } else {
           statusEl.style.color = "#dc2626";
-          statusEl.textContent = `Code "${currentUser.verify_code}" not found in @${currentUser.username}'s Roblox bio yet. Make sure you saved your Roblox About section and try again!`;
+          statusEl.textContent = `Code "${currentUser.verify_code}" not found in @${currentUser.username}'s Roblox About section yet. Make sure you saved it and try again!`;
         }
       } catch (e) {
         statusEl.style.color = "#dc2626";
-        statusEl.textContent = "Could not reach Roblox right now. Try again in a few seconds!";
+        statusEl.textContent = "Error checking Roblox: " + e.message;
       }
     }
 
