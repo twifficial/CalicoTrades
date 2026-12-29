@@ -708,9 +708,11 @@
       renderTrades();
     }
 
-    function renderBadges(pet) {
+        function renderBadges(pet) {
       let html = `<span class="badge b-rarity">${pet.rarity}</span>`;
-      (pet.mods || []).forEach(m => {
+      const order = { M: 1, N: 2, F: 3, R: 4 };
+      const sorted = [...(pet.mods || [])].sort((a, b) => (order[a] || 9) - (order[b] || 9));
+      sorted.forEach(m => {
         html += `<span class="badge b-${m}">${m}</span>`;
       });
       return html;
