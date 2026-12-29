@@ -196,6 +196,97 @@
       .hero { flex-direction: column; text-align: center; }
       .trade-boxes { grid-template-columns: 1fr; }
     }
+        /* 18-Slot Multi-Pet Picker & Display */
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .slot-counter {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--pink-dark, #e11d48);
+    }
+    .slot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px;
+      min-height: 44px;
+      background: #fff5f8;
+      border: 1.5px dashed #fbcfe8;
+      border-radius: 12px;
+    }
+    .slot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #f9a8d4;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .slot-chip img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .slot-remove {
+      background: #ffe4e6;
+      color: #e11d48;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .mini-pet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .mini-pet-cell {
+      background: #fff;
+      border: 1px solid #fce7f3;
+      border-radius: 8px;
+      padding: 4px;
+      text-align: center;
+      position: relative;
+    }
+    .mini-pet-cell img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .mini-pet-name {
+      font-size: 0.65rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-mods {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin-top: 2px;
+      transform: scale(0.82);
+    }
   </style>
 </head>
 <body>
@@ -296,31 +387,51 @@
     </div>
   </div>
 
-  <!-- Post Trade Modal -->
+    <!-- Post Trade Modal -->
   <div class="modal-bg" id="postModal">
-    <div class="modal">
+    <div class="modal" style="max-width: 560px; max-height: 90vh; overflow-y: auto;">
       <h2>🐾 Post a New Trade</h2>
       <div class="field">
-        <label>Pet You Are Trading * (Type to search)</label>
+        <label>Pets You Are Trading * (Up to 18 slots)</label>
         <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Snow Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
         <div class="ac-list" id="offerAC"></div>
-        <div class="check-row">
-          <label><input type="checkbox" value="F" class="offer-mod"> Fly</label>
-          <label><input type="checkbox" value="R" class="offer-mod"> Ride</label>
-          <label><input type="checkbox" value="N" class="offer-mod"> Neon</label>
-          <label><input type="checkbox" value="M" class="offer-mod"> Mega</label>
+        <div class="slot-header">
+          <div class="check-row" style="margin:0;">
+            <label><input type="checkbox" value="F" class="offer-mod"> Fly</label>
+            <label><input type="checkbox" value="R" class="offer-mod"> Ride</label>
+            <label><input type="checkbox" value="N" class="offer-mod"> Neon</label>
+            <label><input type="checkbox" value="M" class="offer-mod"> Mega</label>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addPetToSlot('offer')">+ Add Slot</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:6px;">
+          <span style="font-size:0.75rem; color:var(--muted);">Selected Trading Pets:</span>
+          <span class="slot-counter" id="offerCount">0 / 18 slots</span>
+        </div>
+        <div class="slot-grid" id="offerSlotsGrid">
+          <span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>
         </div>
       </div>
 
       <div class="field">
-        <label>Pet You Are Looking For * (Type to search)</label>
+        <label>Pets You Are Looking For * (Up to 18 slots)</label>
         <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
         <div class="ac-list" id="wantAC"></div>
-        <div class="check-row">
-          <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
-          <label><input type="checkbox" value="R" class="want-mod"> Ride</label>
-          <label><input type="checkbox" value="N" class="want-mod"> Neon</label>
-          <label><input type="checkbox" value="M" class="want-mod"> Mega</label>
+        <div class="slot-header">
+          <div class="check-row" style="margin:0;">
+            <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
+            <label><input type="checkbox" value="R" class="want-mod"> Ride</label>
+            <label><input type="checkbox" value="N" class="want-mod"> Neon</label>
+            <label><input type="checkbox" value="M" class="want-mod"> Mega</label>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addPetToSlot('want')">+ Add Slot</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:6px;">
+          <span style="font-size:0.75rem; color:var(--muted);">Selected Looking For Pets:</span>
+          <span class="slot-counter" id="wantCount">0 / 18 slots</span>
+        </div>
+        <div class="slot-grid" id="wantSlotsGrid">
+          <span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>
         </div>
       </div>
 
@@ -338,18 +449,28 @@
 
   <!-- Make Offer Modal -->
   <div class="modal-bg" id="offerModal">
-    <div class="modal">
+    <div class="modal" style="max-width: 520px; max-height: 90vh; overflow-y: auto;">
       <h2>🎁 Make an Offer</h2>
       <p id="offerTargetText" style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;"></p>
       <div class="field">
-        <label>Pet You Are Offering * (Type to search)</label>
+        <label>Pets You Are Offering * (Up to 18 slots)</label>
         <input type="text" id="makeOfferSearch" placeholder="Type pet name..." autocomplete="off" oninput="filterPetAC('makeOffer')" onfocus="filterPetAC('makeOffer')">
         <div class="ac-list" id="makeOfferAC"></div>
-        <div class="check-row">
-          <label><input type="checkbox" value="F" class="makeoffer-mod"> Fly</label>
-          <label><input type="checkbox" value="R" class="makeoffer-mod"> Ride</label>
-          <label><input type="checkbox" value="N" class="makeoffer-mod"> Neon</label>
-          <label><input type="checkbox" value="M" class="makeoffer-mod"> Mega</label>
+        <div class="slot-header">
+          <div class="check-row" style="margin:0;">
+            <label><input type="checkbox" value="F" class="makeoffer-mod"> Fly</label>
+            <label><input type="checkbox" value="R" class="makeoffer-mod"> Ride</label>
+            <label><input type="checkbox" value="N" class="makeoffer-mod"> Neon</label>
+            <label><input type="checkbox" value="M" class="makeoffer-mod"> Mega</label>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addPetToSlot('makeOffer')">+ Add Slot</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:6px;">
+          <span style="font-size:0.75rem; color:var(--muted);">Your Offer Slots:</span>
+          <span class="slot-counter" id="makeOfferCount">0 / 18 slots</span>
+        </div>
+        <div class="slot-grid" id="makeOfferSlotsGrid">
+          <span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>
         </div>
       </div>
       <div class="error-msg" id="offerError"></div>
@@ -471,6 +592,93 @@
     let selectedMods = [];
     let activeOfferTrade = null;
     let activeMsgRecipient = null;
+        let slotLists = { offer: [], want: [], makeOffer: [] };
+
+    function normalizePetList(petData) {
+      if (!petData) return [];
+      return Array.isArray(petData) ? petData : [petData];
+    }
+
+    function addPetToSlot(prefix) {
+      const searchEl = document.getElementById(prefix + "Search");
+      const petName = searchEl.value.trim();
+      const errId = prefix === "makeOffer" ? "offerError" : "postError";
+      const err = document.getElementById(errId);
+      err.style.display = "none";
+
+      if (slotLists[prefix].length >= 18) {
+        err.textContent = "You reached the maximum of 18 Adopt Me! trade slots!";
+        err.style.display = "block";
+        return;
+      }
+
+      const petObj = ALL_PETS.find(p => p.name.toLowerCase() === petName.toLowerCase());
+      if (!petObj) {
+        err.textContent = "Please pick a valid Adopt Me! pet from the dropdown first.";
+        err.style.display = "block";
+        return;
+      }
+
+      const modClass = prefix === "makeOffer" ? ".makeoffer-mod" : `.${prefix}-mod`;
+      const mods = Array.from(document.querySelectorAll(modClass + ":checked")).map(c => c.value);
+
+      slotLists[prefix].push({ name: petObj.name, rarity: petObj.rarity, mods });
+      searchEl.value = "";
+      document.querySelectorAll(modClass).forEach(c => c.checked = false);
+      renderSlotGrid(prefix);
+    }
+
+    function removePetFromSlot(prefix, index) {
+      slotLists[prefix].splice(index, 1);
+      renderSlotGrid(prefix);
+    }
+
+    function renderSlotGrid(prefix) {
+      const list = slotLists[prefix];
+      document.getElementById(prefix + "Count").textContent = `${list.length} / 18 slots`;
+      const grid = document.getElementById(prefix + "SlotsGrid");
+
+      if (!list.length) {
+        grid.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p, idx) => `
+        <div class="slot-chip">
+          <img referrerpolicy="no-referrer" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+          <span>${p.name}</span>
+          ${(p.mods || []).map(m => `<span class="badge b-${m}" style="font-size:0.65rem; padding:1px 4px;">${m}</span>`).join("")}
+          <button type="button" class="slot-remove" onclick="removePetFromSlot('${prefix}', ${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function renderSidePets(pets) {
+      if (pets.length === 1) {
+        const p = pets[0];
+        return `
+          <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+          <div class="pet-name">${p.name}</div>
+          <div class="badges">${renderBadges(p)}</div>
+        `;
+      }
+      const shown = pets.slice(0, 6);
+      const extra = pets.length - shown.length;
+      return `
+        <div class="mini-pet-grid">
+          ${shown.map(p => `
+            <div class="mini-pet-cell" title="${p.name}">
+              <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+              <div class="mini-pet-name">${p.name}</div>
+              <div class="mini-mods">${(p.mods || []).map(m => `<span class="badge b-${m}">${m}</span>`).join("")}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div style="font-size:0.72rem; font-weight:800; color:var(--pink-dark); margin-top:6px;">
+          ${pets.length} pets total ${extra > 0 ? `(+${extra} more)` : ""}
+        </div>
+      `;
+    }
 
             const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_thumbs_v2") || "{}");
 
@@ -723,14 +931,18 @@
       return html;
     }
 
-    function renderTrades() {
+        function renderTrades() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const grid = document.getElementById("tradesGrid");
 
       const filtered = allTrades.filter(t => {
-        const matchSearch = t.offer_pet.name.toLowerCase().includes(q) || t.want_pet.name.toLowerCase().includes(q);
-        const matchRarity = selectedRarity === "All" || t.offer_pet.rarity === selectedRarity || t.want_pet.rarity === selectedRarity;
-        const combinedMods = [...(t.offer_pet.mods || []), ...(t.want_pet.mods || [])];
+        const offerList = normalizePetList(t.offer_pet);
+        const wantList = normalizePetList(t.want_pet);
+        const allSidePets = [...offerList, ...wantList];
+
+        const matchSearch = allSidePets.some(p => p.name.toLowerCase().includes(q));
+        const matchRarity = selectedRarity === "All" || allSidePets.some(p => p.rarity === selectedRarity);
+        const combinedMods = allSidePets.flatMap(p => p.mods || []);
         const matchMods = selectedMods.every(m => combinedMods.includes(m));
         return matchSearch && matchRarity && matchMods;
       });
@@ -741,6 +953,8 @@
       }
 
       grid.innerHTML = filtered.map(t => {
+        const offerList = normalizePetList(t.offer_pet);
+        const wantList = normalizePetList(t.want_pet);
         const isVerified = verifiedUsersMap[t.owner.toLowerCase()];
         const vTag = isVerified ? `<span class="verified-badge" title="Verified Roblox Account">✓ Verified</span>` : "";
         const myVote = userVotes[t.id];
@@ -759,16 +973,12 @@
 
             <div class="trade-boxes">
               <div class="side-box">
-                <div class="side-label">Trading</div>
-                <img referrerpolicy="no-referrer" data-pet="${t.offer_pet.name}" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.offer_pet.name}</div>
-                <div class="badges">${renderBadges(t.offer_pet)}</div>
+                <div class="side-label">Trading (${offerList.length})</div>
+                ${renderSidePets(offerList)}
               </div>
               <div class="side-box">
-                <div class="side-label">Looking For</div>
-                <img referrerpolicy="no-referrer" data-pet="${t.want_pet.name}" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.want_pet.name}</div>
-                <div class="badges">${renderBadges(t.want_pet)}</div>
+                <div class="side-label">Looking For (${wantList.length})</div>
+                ${renderSidePets(wantList)}
               </div>
             </div>
 
@@ -822,23 +1032,25 @@
       return /(https?:\/\/|www\.|\.com|\.net|\.org|\.gg|\.io|roblox\.|discord\.)/i.test(text);
     }
 
-    function handlePostClick() {
+        function handlePostClick() {
       if (!currentUser) { openAuthModal(); return; }
+      slotLists.offer = [];
+      slotLists.want = [];
+      renderSlotGrid("offer");
+      renderSlotGrid("want");
       document.getElementById("postError").style.display = "none";
       document.getElementById("postModal").classList.add("open");
     }
 
     async function submitTrade() {
-      const offerName = document.getElementById("offerSearch").value.trim();
-      const wantName = document.getElementById("wantSearch").value.trim();
+      if (document.getElementById("offerSearch").value.trim()) addPetToSlot("offer");
+      if (document.getElementById("wantSearch").value.trim()) addPetToSlot("want");
+
       const note = document.getElementById("tradeNote").value.trim();
       const err = document.getElementById("postError");
 
-      const offerPetObj = ALL_PETS.find(p => p.name.toLowerCase() === offerName.toLowerCase());
-      const wantPetObj = ALL_PETS.find(p => p.name.toLowerCase() === wantName.toLowerCase());
-
-      if (!offerPetObj || !wantPetObj) {
-        err.textContent = "Please pick valid Adopt Me! pets from the search list.";
+      if (!slotLists.offer.length || !slotLists.want.length) {
+        err.textContent = "Please add at least 1 pet to both Trading and Looking For.";
         err.style.display = "block";
         return;
       }
@@ -848,22 +1060,19 @@
         return;
       }
 
-      const offerMods = Array.from(document.querySelectorAll(".offer-mod:checked")).map(c => c.value);
-      const wantMods = Array.from(document.querySelectorAll(".want-mod:checked")).map(c => c.value);
-
       try {
         await sbFetch("trades", {
           method: "POST",
           body: JSON.stringify({
             owner: currentUser.username,
-            offer_pet: { name: offerPetObj.name, rarity: offerPetObj.rarity, mods: offerMods },
-            want_pet: { name: wantPetObj.name, rarity: wantPetObj.rarity, mods: wantMods },
+            offer_pet: slotLists.offer,
+            want_pet: slotLists.want,
             note: note.replace(/</g, "&lt;")
           })
         });
 
-        document.getElementById("offerSearch").value = "";
-        document.getElementById("wantSearch").value = "";
+        slotLists.offer = [];
+        slotLists.want = [];
         document.getElementById("tradeNote").value = "";
         closeModal("postModal");
         loadTrades();
@@ -877,23 +1086,26 @@
       if (!currentUser) { openAuthModal(); return; }
       activeOfferTrade = allTrades.find(t => t.id === tradeId);
       if (!activeOfferTrade) return;
-      document.getElementById("offerTargetText").textContent = `Offering on @${activeOfferTrade.owner}'s ${activeOfferTrade.offer_pet.name}`;
+      const mainPet = normalizePetList(activeOfferTrade.offer_pet)[0];
+      const extraCount = normalizePetList(activeOfferTrade.offer_pet).length - 1;
+      document.getElementById("offerTargetText").textContent =
+        `Offering on @${activeOfferTrade.owner}'s ${mainPet.name}${extraCount > 0 ? ` (+${extraCount} more)` : ""}`;
+      slotLists.makeOffer = [];
+      renderSlotGrid("makeOffer");
       document.getElementById("offerError").style.display = "none";
       document.getElementById("offerModal").classList.add("open");
     }
 
     async function submitOffer() {
-      const petName = document.getElementById("makeOfferSearch").value.trim();
+      if (document.getElementById("makeOfferSearch").value.trim()) addPetToSlot("makeOffer");
       const err = document.getElementById("offerError");
-      const petObj = ALL_PETS.find(p => p.name.toLowerCase() === petName.toLowerCase());
 
-      if (!petObj) {
-        err.textContent = "Please select a valid pet from the search suggestions.";
+      if (!slotLists.makeOffer.length) {
+        err.textContent = "Please add at least 1 pet to your offer.";
         err.style.display = "block";
         return;
       }
 
-      const mods = Array.from(document.querySelectorAll(".makeoffer-mod:checked")).map(c => c.value);
       try {
         await sbFetch("offers", {
           method: "POST",
@@ -901,10 +1113,11 @@
             trade_id: activeOfferTrade.id,
             trade_owner: activeOfferTrade.owner,
             sender: currentUser.username,
-            offered_pet: { name: petObj.name, rarity: petObj.rarity, mods }
+            offered_pet: slotLists.makeOffer
           })
         });
 
+        slotLists.makeOffer = [];
         alert("Offer sent to @" + activeOfferTrade.owner + "!");
         closeModal("offerModal");
       } catch (e) {
@@ -1033,6 +1246,11 @@
     }
 
     async function loadProfileData() {
+            const formatPetSummary = (petData) => {
+        const list = normalizePetList(petData);
+        return list.map(p => `${p.name}${(p.mods && p.mods.length) ? ` (${p.mods.join("")})` : ""}`).join(", ");
+      };
+
       const myTrades = await sbFetch(`trades?owner=ilike.${encodeURIComponent(currentUser.username)}&order=created_at.desc`);
       const listPane = document.getElementById("tab-listings");
       if (!myTrades || !myTrades.length) {
@@ -1041,7 +1259,7 @@
         listPane.innerHTML = myTrades.map(t => `
           <div class="list-item">
             <div>
-              <strong>${t.offer_pet.name}</strong> ➔ <strong>${t.want_pet.name}</strong>
+              <strong>${formatPetSummary(t.offer_pet)}</strong> ➔ <strong>${formatPetSummary(t.want_pet)}</strong>
               <div style="font-size:0.78rem; color:var(--muted);">Status: ${t.status} • W:${t.votes_w} F:${t.votes_f} L:${t.votes_l}</div>
             </div>
             <div style="display:flex; gap:6px;">
@@ -1060,7 +1278,7 @@
         offerPane.innerHTML = myOffers.map(o => `
           <div class="list-item">
             <div>
-              <strong>@${o.sender}</strong> offered <strong>${o.offered_pet.name}</strong> (${(o.offered_pet.mods || []).join("") || "No Pot"})
+              <strong>@${o.sender}</strong> offered <strong>${formatPetSummary(o.offered_pet)}</strong>
               <div style="font-size:0.78rem; color:var(--muted);">Status: ${o.status.toUpperCase()}</div>
             </div>
             <div style="display:flex; gap:6px;">
