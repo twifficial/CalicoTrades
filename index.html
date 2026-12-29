@@ -305,6 +305,8 @@
         <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Snow Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
         <div class="ac-list" id="offerAC"></div>
         <div class="check-row">
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addSlot('offer')">+ Add Pet to Offer (Max 18)</button>
+<div id="offerSlots" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
           <label><input type="checkbox" value="F" class="offer-mod"> Fly</label>
           <label><input type="checkbox" value="R" class="offer-mod"> Ride</label>
           <label><input type="checkbox" value="N" class="offer-mod"> Neon</label>
@@ -317,6 +319,8 @@
         <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
         <div class="ac-list" id="wantAC"></div>
         <div class="check-row">
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addSlot('want')">+ Add Pet to Looking For (Max 18)</button>
+<div id="wantSlots" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
           <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
           <label><input type="checkbox" value="R" class="want-mod"> Ride</label>
           <label><input type="checkbox" value="N" class="want-mod"> Neon</label>
@@ -718,14 +722,35 @@
       return html;
     }
 
-    function renderTrades() {
+       function getSideItems(petObj) {
+      return (petObj && Array.isArray(petObj.items) && petObj.items.length) ? petObj.items : [petObj];
+    }
+
+    function renderSideItems(petObj) {
+      const items = getSideItems(petObj);
+      return items.map(p => `
+        <div class="pet-chip" style="margin-bottom:6px;">
+          <img class="pet-thumb" referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+          <div>
+            <div style="font-weight:700;font-size:0.84rem;">${p.name}</div>
+            <div class="badges">${renderBadges(p)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+ function renderTrades() {
       const q = document.getElementById("searchInput").value.toLowerCase();
       const grid = document.getElementById("tradesGrid");
 
+            const side = window.searchSide || "all";
       const filtered = allTrades.filter(t => {
-        const matchSearch = t.offer_pet.name.toLowerCase().includes(q) || t.want_pet.name.toLowerCase().includes(q);
-        const matchRarity = selectedRarity === "All" || t.offer_pet.rarity === selectedRarity || t.want_pet.rarity === selectedRarity;
-        const combinedMods = [...(t.offer_pet.mods || []), ...(t.want_pet.mods || [])];
+        const offerItems = getSideItems(t.offer_pet);
+        const wantItems = getSideItems(t.want_pet);
+        const targetItems = side === "listed" ? offerItems : (side === "looking" ? wantItems : [...offerItems, ...wantItems]);
+
+        const matchSearch = !q || targetItems.some(p => p.name.toLowerCase().includes(q));
+        const matchRarity = selectedRarity === "All" || targetItems.some(p => p.rarity === selectedRarity);
+        const combinedMods = targetItems.flatMap(p => p.mods || []);
         const matchMods = selectedMods.every(m => combinedMods.includes(m));
         return matchSearch && matchRarity && matchMods;
       });
@@ -752,18 +777,14 @@
               <span style="color:var(--muted); font-size:0.75rem;">Adopt Me!</span>
             </div>
 
-            <div class="trade-boxes">
+                        <div class="trade-boxes">
               <div class="side-box">
-                <div class="side-label">Trading</div>
-                <img referrerpolicy="no-referrer" data-pet="${t.offer_pet.name}" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.offer_pet.name}</div>
-                <div class="badges">${renderBadges(t.offer_pet)}</div>
+                <div class="side-label">Trading (${getSideItems(t.offer_pet).length}/18)</div>
+                ${renderSideItems(t.offer_pet)}
               </div>
               <div class="side-box">
-                <div class="side-label">Looking For</div>
-                <img referrerpolicy="no-referrer" data-pet="${t.want_pet.name}" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.want_pet.name}</div>
-                <div class="badges">${renderBadges(t.want_pet)}</div>
+                <div class="side-label">Looking For (${getSideItems(t.want_pet).length}/18)</div>
+                ${renderSideItems(t.want_pet)}
               </div>
             </div>
 
@@ -823,20 +844,99 @@
       document.getElementById("postModal").classList.add("open");
     }
 
-    async function submitTrade() {
-      const offerName = document.getElementById("offerSearch").value.trim();
-      const wantName = document.getElementById("wantSearch").value.trim();
-      const note = document.getElementById("tradeNote").value.trim();
+        let offerList = [], wantList = [];
+
+    function addSlot(side) {
+      const list = side === "offer" ? offerList : wantList;
       const err = document.getElementById("postError");
-
-      const offerPetObj = ALL_PETS.find(p => p.name.toLowerCase() === offerName.toLowerCase());
-      const wantPetObj = ALL_PETS.find(p => p.name.toLowerCase() === wantName.toLowerCase());
-
-      if (!offerPetObj || !wantPetObj) {
-        err.textContent = "Please pick valid Adopt Me! pets from the search list.";
+      err.style.display = "none";
+      if (list.length >= 18) {
+        err.textContent = "Adopt Me! trades allow up to 18 pets per side.";
         err.style.display = "block";
         return;
       }
+      const input = document.getElementById(side + "Search");
+      const name = input.value.trim();
+      if (!name) return;
+      const petObj = ALL_PETS.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (!petObj) {
+        err.textContent = "Please pick a valid Adopt Me! pet from the search list.";
+        err.style.display = "block";
+        return;
+      }
+      const mods = Array.from(document.querySelectorAll("." + side + "-mod:checked")).map(c => c.value);
+      list.push({ name: petObj.name, rarity: petObj.rarity, mods });
+      input.value = "";
+      document.querySelectorAll("." + side + "-mod").forEach(c => c.checked = false);
+      renderSlotTray(side);
+    }
+
+    function removeSlot(side, idx) {
+      const list = side === "offer" ? offerList : wantList;
+      list.splice(idx, 1);
+      renderSlotTray(side);
+    }
+
+    function renderSlotTray(side) {
+      const list = side === "offer" ? offerList : wantList;
+      const order = { M: 1, N: 2, F: 3, R: 4 };
+      document.getElementById(side + "Slots").innerHTML = list.map((p, i) => {
+        const tag = [...p.mods].sort((a, b) => (order[a] || 9) - (order[b] || 9)).join("");
+        return `<span style="background:#ffe3ed;color:#e8588b;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
+          ${tag ? `[${tag}] ` : ""}${p.name}
+          <b style="cursor:pointer;" onclick="removeSlot('${side}', ${i})">×</b>
+        </span>`;
+      }).join("");
+    }
+
+    async function submitTrade() {
+      const err = document.getElementById("postError");
+      err.style.display = "none";
+
+      if (document.getElementById("offerSearch").value.trim() && offerList.length < 18) {
+        addSlot("offer");
+        if (err.style.display === "block") return;
+      }
+      if (document.getElementById("wantSearch").value.trim() && wantList.length < 18) {
+        addSlot("want");
+        if (err.style.display === "block") return;
+      }
+
+      const note = document.getElementById("tradeNote").value.trim();
+
+      if (!offerList.length || !wantList.length) {
+        err.textContent = "Please add at least 1 valid Adopt Me! pet to both sides.";
+        err.style.display = "block";
+        return;
+      }
+      if (containsLink(note)) {
+        err.textContent = "Links and URLs are blocked for safety!";
+        err.style.display = "block";
+        return;
+      }
+
+      const offerPayload = { ...offerList[0], items: [...offerList] };
+      const wantPayload = { ...wantList[0], items: [...wantList] };
+
+      try {
+        await sbFetch("trades", {
+          method: "POST",
+          body: JSON.stringify({
+            owner: currentUser,
+            offer_pet: offerPayload,
+            want_pet: wantPayload,
+            note
+          })
+        });
+        offerList = []; wantList = [];
+        renderSlotTray("offer"); renderSlotTray("want");
+        closeModal("postModal");
+        loadTrades();
+      } catch (e) {
+        err.textContent = "Error posting trade: " + e.message;
+        err.style.display = "block";
+      }
+    }
       if (containsLink(note)) {
         err.textContent = "⚠️ Links and URLs are blocked to keep CalicoTrades safe from scammers!";
         err.style.display = "block";
