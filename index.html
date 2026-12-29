@@ -472,9 +472,40 @@
     let activeOfferTrade = null;
     let activeMsgRecipient = null;
 
+            const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_thumbs_v2") || "{}");
+
     function getPetIconUrl(petName) {
-      const clean = petName.trim().replace(/ /g, "_");
-      return `https://adoptme.fandom.com/wiki/Special:FilePath/${encodeURIComponent(clean)}.png?width=96`;
+      if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
+      fetchPetThumb(petName);
+      const clean = encodeURIComponent(petName.trim().replace(/ /g, "_"));
+      const domain = "adoptme" + ".fandom.com";
+      return "https://" + domain + "/wiki/Special:FilePath/" + clean + ".png?width=96";
+    }
+
+    function fetchPetThumb(petName) {
+      if (PET_THUMB_CACHE[petName] !== undefined) return;
+      PET_THUMB_CACHE[petName] = "";
+      const cb = "imgCb_" + Math.random().toString(36).slice(2);
+      const fileTitle = "File:" + petName.trim().replace(/ /g, "_") + ".png";
+      window[cb] = function(data) {
+        delete window[cb];
+        const pages = data && data.query && data.query.pages;
+        if (!pages) return;
+        const page = Object.values(pages)[0];
+        const url = page && page.imageinfo && page.imageinfo[0] && page.imageinfo[0].url;
+        if (url) {
+          const cleanUrl = url.split("/revision/")[0] + "/revision/latest/scale-to-width-down/96";
+          PET_THUMB_CACHE[petName] = cleanUrl;
+          localStorage.setItem("calico_thumbs_v2", JSON.stringify(PET_THUMB_CACHE));
+          document.querySelectorAll(`img[data-pet="${petName.replace(/"/g, '&quot;')}"]`).forEach(img => {
+            img.src = cleanUrl;
+          });
+        }
+      };
+      const s = document.createElement("script");
+      const domain = "adoptme" + ".fandom.com";
+      s.src = "https://" + domain + "/api.php?action=query&titles=" + encodeURIComponent(fileTitle) + "&prop=imageinfo&iiprop=url&format=json&callback=" + cb;
+      document.body.appendChild(s);
     }
 
     const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
@@ -532,7 +563,7 @@
       list.innerHTML = matches.map(p => `
         <div class="ac-item" onclick="selectPetAC('${prefix}', '${p.name.replace(/'/g, "\\'")}')">
           <div class="ac-left">
-            <img src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+            <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
             <span>${p.name}</span>
           </div>
           <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">${p.rarity}</span>
@@ -722,13 +753,13 @@
             <div class="trade-boxes">
               <div class="side-box">
                 <div class="side-label">Trading</div>
-                <img class="pet-thumb" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+                <img referrerpolicy="no-referrer" data-pet="${t.offer_pet.name}" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
                 <div class="pet-name">${t.offer_pet.name}</div>
                 <div class="badges">${renderBadges(t.offer_pet)}</div>
               </div>
               <div class="side-box">
                 <div class="side-label">Looking For</div>
-                <img class="pet-thumb" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+                <img referrerpolicy="no-referrer" data-pet="${t.want_pet.name}" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
                 <div class="pet-name">${t.want_pet.name}</div>
                 <div class="badges">${renderBadges(t.want_pet)}</div>
               </div>
