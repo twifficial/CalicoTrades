@@ -616,7 +616,45 @@
       </div>
     </div>
   </div>
+  <!-- Accepted Trade / Roblox Username Modal -->
+  <div class="modal-bg" id="acceptTradeModal">
+    <div class="modal" style="max-width: 440px; text-align: center;">
+      <h2>🎉 Trade Accepted!</h2>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 12px;">
+        Here is the trader's username. Add them on Roblox!
+      </p>
 
+      <div style="display:flex; align-items:center; justify-content:center; gap:8px; background:#fff5f8; border:1.5px solid #f9a8d4; border-radius:12px; padding:10px 14px; margin-bottom:16px;">
+        <strong id="acceptedTraderUsername" style="font-size:1.1rem; color:var(--pink-dark);">@username</strong>
+        <button type="button" class="btn btn-outline btn-sm" id="copyTraderBtn" onclick="copyAcceptedUsername()">📋 Copy</button>
+      </div>
+
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
+        Once you finish (or cancel) the trade in Roblox, update the status below:
+      </p>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-success" onclick="askTradeOutcome('complete')">✅ Completed</button>
+        <button type="button" class="btn btn-danger" onclick="askTradeOutcome('fail')">❌ Failed</button>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('acceptTradeModal')">Close for Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Are You Sure Confirmation Modal -->
+  <div class="modal-bg" id="confirmOutcomeModal">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+      <h2 id="confirmOutcomeTitle">Confirm Trade Status</h2>
+      <p id="confirmOutcomeText" style="font-size: 0.92rem; color: var(--muted); margin-bottom: 18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('confirmOutcomeModal')">No, Go Back</button>
+        <button type="button" class="btn btn-primary" onclick="executeTradeOutcome()">Yes, I'm Sure</button>
+      </div>
+    </div>
+  </div>
+  
   <script>
     const SB_URL = "https://hcorbomxtkgsfrqcenkx.supabase.co";
     const SB_KEY = "sb_publishable_Qy0RWekUtOvN0Ho5tUes7A_7UahSEol";
@@ -1128,10 +1166,11 @@
 
             ${t.note ? `<div class="note">💬 ${t.note}</div>` : ""}
 
-            ${!isMine ? `
+             ${!isMine ? `
               <div class="card-actions">
-                <button class="btn btn-primary btn-sm" onclick="openOfferModal(${t.id})">🎁 Offer</button>
-                <button class="btn btn-outline btn-sm" onclick="openMsgModal('${t.owner}')">💬 Message</button>
+                <button class="btn btn-success btn-sm" onclick="acceptListingDirectly(${t.id}, '${t.owner.replace(/'/g, "\\'")}')">✓ Accept</button>
+                <button class="btn btn-outline btn-sm" onclick="openMsgModal('${t.owner.replace(/'/g, "\\'")}')">💬 Message</button>
+                <button class="btn btn-primary btn-sm" onclick="openOfferModal(${t.id})">🔄 Counter</button>
               </div>
             ` : `<div style="text-align:center; font-size:0.78rem; color:var(--muted); font-weight:700;">Your Listing (Manage in Profile)</div>`}
 
@@ -1516,6 +1555,53 @@
         body: JSON.stringify({ status })
       });
       loadProfileData();
+    }
+        let activeAcceptedDeal = null;
+    let pendingOutcomeType = null;
+
+    function acceptListingDirectly(tradeId, traderUsername) {
+      if (!currentUser) { openAuthModal(); return; }
+      activeAcceptedDeal = { tradeId, traderUsername };
+      document.getElementById("acceptedTraderUsername").textContent = traderUsername;
+      document.getElementById("copyTraderBtn").textContent = "📋 Copy";
+      document.getElementById("acceptTradeModal").classList.add("open");
+    }
+
+    function copyAcceptedUsername() {
+      if (!activeAcceptedDeal) return;
+      navigator.clipboard.writeText(activeAcceptedDeal.traderUsername);
+      document.getElementById("copyTraderBtn").textContent = "✅ Copied!";
+    }
+
+    function askTradeOutcome(type) {
+      pendingOutcomeType = type;
+      const actionWord = type === "complete" ? "complete" : "fail";
+      document.getElementById("confirmOutcomeTitle").textContent =
+        type === "complete" ? "✅ Complete Trade?" : "❌ Mark Trade as Failed?";
+      document.getElementById("confirmOutcomeText").textContent =
+        `Are you sure you want to ${actionWord} this trade?`;
+      document.getElementById("confirmOutcomeModal").classList.add("open");
+    }
+
+    async function executeTradeOutcome() {
+      if (!activeAcceptedDeal || !pendingOutcomeType) return;
+      const { tradeId } = activeAcceptedDeal;
+
+      try {
+        if (pendingOutcomeType === "complete" && tradeId) {
+          await sbFetch(`trades?id=eq.${tradeId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: "traded" })
+          });
+        }
+        closeModal("confirmOutcomeModal");
+        closeModal("acceptTradeModal");
+        activeAcceptedDeal = null;
+        pendingOutcomeType = null;
+        loadTrades();
+      } catch (e) {
+        alert("Error updating trade status: " + e.message);
+      }
     }
 
     updateNavbar();
