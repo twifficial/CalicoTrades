@@ -247,7 +247,15 @@
     </section>
 
     <section class="filter-panel">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search active trades by pet name (e.g., Abyssinian Cat, Shadow Dragon, Cow)..." oninput="renderTrades()">
+     <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+  <input type="text" id="searchInput" class="search-input" style="flex:1; min-width:220px; margin-bottom:0;" placeholder="Search pets..." oninput="renderTrades()">
+  <div style="display:inline-flex; background:#fff6f9; border:2px solid #f5d0de; border-radius:14px; padding:3px; gap:3px;">
+    <button class="pill active" id="sideAll" onclick="window.searchSide='all'; setSideBtn(this)">All</button>
+    <button class="pill" id="sideListed" onclick="window.searchSide='listed'; setSideBtn(this)">Listed</button>
+    <button class="pill" id="sideLooking" onclick="window.searchSide='looking'; setSideBtn(this)">Looking For</button>
+  </div>
+</div>
+
       <div class="pill-row" id="rarityFilters">
         <button class="pill active" onclick="setRarity('All', this)">All Rarities</button>
         <button class="pill" onclick="setRarity('Common', this)">Common</button>
