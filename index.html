@@ -3,251 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CalicoTrades — Adopt Me! Trading Hub</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23ff9ebb'/%3E%3Cpolygon points='24,42 30,18 46,34' fill='%23ffffff'/%3E%3Cpolygon points='76,42 70,18 54,34' fill='%23ffffff'/%3E%3Cpolygon points='28,39 32,24 42,34' fill='%23ffb6c1'/%3E%3Cpolygon points='72,39 68,24 58,34' fill='%23ffb6c1'/%3E%3Cellipse cx='50' cy='56' rx='30' ry='24' fill='%23ffffff'/%3E%3Ccircle cx='39' cy='53' r='4' fill='%233d2831'/%3E%3Ccircle cx='61' cy='53' r='4' fill='%233d2831'/%3E%3Cpolygon points='47,60 53,60 50,64' fill='%23ff7aa8'/%3E%3Cpath d='M44,66 Q50,71 56,66' stroke='%233d2831' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <title>CalicoTrades — Adopt Me Trading Board</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #fff6f9;
-      --card: #ffffff;
-      --pink-light: #ffe3ed;
-      --pink: #ff7aa8;
-      --pink-dark: #e8588b;
-      --text: #3d2c35;
-      --muted: #8a6f7d;
-      --border: #f5d0de;
-      --fly: #38bdf8;
-      --ride: #fb7185;
-      --neon: #4ade80;
-      --mega: #c084fc;
+      --bg: #fff6f9; --card: #ffffff; --pink-light: #ffe3ed; --pink: #ff7aa8;
+      --pink-dark: #e8588b; --text: #3d2c35; --muted: #8a6f7d; --border: #f5d0de;
+      --fly: #38bdf8; --ride: #fb7185; --neon: #4ade80; --mega: #c084fc;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 40px; min-height: 100vh; display: flex; flex-direction: column; }
-
-    .cat-avatar {
-      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(232, 88, 139, 0.2);
-    }
-
+    body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
     header {
       background: var(--card); border-bottom: 2px solid var(--border);
       padding: 12px 24px; display: flex; justify-content: space-between;
-      align-items: center; position: sticky; top: 0; z-index: 40; gap: 12px; flex-wrap: wrap;
+      align-items: center; position: sticky; top: 0; z-index: 50;
     }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 700; color: var(--pink-dark); text-decoration: none; cursor: pointer; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 700; color: var(--pink-dark); }
+    .cat-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pink); background: var(--pink-light); flex-shrink: 0; }
     .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
     .btn {
       padding: 9px 16px; border-radius: 999px; border: none; font-weight: 700;
-      cursor: pointer; font-size: 0.9rem; transition: 0.18s; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      cursor: pointer; font-size: 0.9rem; transition: 0.18s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-primary { background: var(--pink); color: white; box-shadow: 0 4px 12px rgba(255, 122, 168, 0.3); }
+    .btn-primary { background: var(--pink); color: white; box-shadow: 0 4px 12px rgba(255, 122, 168, 0.28); }
     .btn-primary:hover { background: var(--pink-dark); transform: translateY(-1px); }
-    .btn-outline { background: var(--pink-light); color: var(--pink-dark); border: 1.5px solid var(--border); }
-    .btn-outline:hover { background: #ffd2e3; }
-    .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
-    .btn-danger { background: #fee2e2; color: #dc2626; }
-    .btn-danger:hover { background: #fecaca; }
-    .btn-success { background: #d1fae5; color: #059669; }
-    .btn-success:hover { background: #a7f3d0; }
-
-    .verified-badge {
-      display: inline-flex; align-items: center; gap: 3px; background: #d1fae5;
-      color: #047857; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-    }
-
-    .container { max-width: 1080px; width: 100%; margin: 0 auto; padding: 22px 16px; flex: 1; }
+    .btn-outline { background: var(--pink-light); color: var(--pink-dark); }
+    .btn-outline:hover { background: #ffd0e1; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 24px 16px; }
     .hero {
       background: linear-gradient(135deg, #ffe3ed 0%, #fff0f5 100%);
-      border: 2px solid var(--border); border-radius: 24px; padding: 28px;
-      display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 22px;
+      border: 2px solid var(--border); border-radius: 24px; padding: 28px 32px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px;
     }
-    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .hero-badge {
-      background: white; color: var(--pink-dark); padding: 4px 12px;
-      border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border);
+      display: inline-block; background: white; color: var(--pink-dark);
+      padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: 1px solid var(--border);
     }
-    .hero h1 { font-size: 1.85rem; margin-bottom: 8px; line-height: 1.2; }
-    .hero p { color: var(--muted); margin-bottom: 16px; max-width: 520px; }
-    .hero-mascot { width: 110px; height: 110px; flex-shrink: 0; }
-
-    .filter-panel {
-      background: var(--card); border: 2px solid var(--border); border-radius: 20px;
-      padding: 16px; margin-bottom: 22px;
-    }
-    .search-input {
-      width: 100%; padding: 11px 16px; border-radius: 14px; border: 2px solid var(--border);
-      font-size: 0.98rem; margin-bottom: 12px; outline: none;
-    }
+    .hero h1 { font-size: 1.95rem; margin-bottom: 8px; line-height: 1.2; }
+    .hero p { color: var(--muted); margin-bottom: 16px; max-width: 500px; }
+    .mascot-hero { width: 118px; height: 118px; border-radius: 50%; border: 4px solid var(--pink); background: white; box-shadow: 0 8px 20px rgba(255, 122, 168, 0.22); flex-shrink: 0; }
+    .filter-panel { background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 24px; }
+    .search-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 220px; padding: 11px 16px; border-radius: 14px; border: 2px solid var(--border); font-size: 0.95rem; outline: none; }
     .search-input:focus { border-color: var(--pink); }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
-    .pill {
-      padding: 5px 13px; border-radius: 999px; border: 1.5px solid var(--border);
-      background: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: var(--text);
-    }
+    .side-toggle { display: inline-flex; background: var(--bg); border: 2px solid var(--border); border-radius: 14px; padding: 3px; gap: 3px; }
+    .side-btn { padding: 7px 13px; border-radius: 10px; border: none; background: transparent; font-weight: 700; font-size: 0.82rem; color: var(--muted); cursor: pointer; }
+    .side-btn.active { background: var(--pink); color: white; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pill { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: white; font-weight: 600; font-size: 0.84rem; cursor: pointer; color: var(--text); }
     .pill.active { background: var(--pink); color: white; border-color: var(--pink); }
     .pill[data-mod="F"].active { background: var(--fly); border-color: var(--fly); }
     .pill[data-mod="R"].active { background: var(--ride); border-color: var(--ride); }
     .pill[data-mod="N"].active { background: var(--neon); border-color: var(--neon); }
     .pill[data-mod="M"].active { background: var(--mega); border-color: var(--mega); }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
-    .trade-card {
-      background: var(--card); border: 2px solid var(--border); border-radius: 20px;
-      padding: 16px; display: flex; flex-direction: column; gap: 11px;
-      box-shadow: 0 4px 12px rgba(61, 44, 53, 0.04);
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 18px; }
+    .trade-card { background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 12px rgba(61, 44, 53, 0.04); }
     .card-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
-    .user-info { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--pink-dark); }
+    .user-tag { font-weight: 700; color: var(--pink-dark); display: flex; align-items: center; gap: 6px; }
+    .sample-tag { font-size: 0.7rem; background: var(--pink-light); color: var(--pink-dark); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
     .trade-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .side-box {
-      background: var(--bg); border: 1.5px dashed var(--border); border-radius: 14px; padding: 10px;
-      display: flex; flex-direction: column; align-items: center; text-align: center;
-    }
+    .side-box { background: var(--bg); border: 1.5px dashed var(--border); border-radius: 14px; padding: 10px; }
     .side-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-    .pet-thumb {
-      width: 54px; height: 54px; object-fit: contain; background: white; border-radius: 12px;
-      padding: 4px; border: 1px solid var(--border); margin-bottom: 6px;
-    }
-    .pet-name { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-    .badges { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
-    .badge { font-size: 0.68rem; font-weight: 700; color: white; padding: 1px 6px; border-radius: 5px; }
-    .b-F { background: var(--fly); }
-    .b-R { background: var(--ride); }
-    .b-N { background: var(--neon); }
-    .b-M { background: var(--mega); }
-    .b-rarity { background: #f3e8ee; color: var(--muted); }
-
-    .note { font-size: 0.84rem; background: #fff9fb; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); }
-    .card-actions { display: flex; gap: 8px; }
-    .card-actions .btn { flex: 1; justify-content: center; }
-
+    .pet-chip { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pet-icon { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: #fff9fb; flex-shrink: 0; }
+    .badges { display: inline-flex; gap: 3px; margin-top: 3px; flex-wrap: wrap; }
+    .badge { font-size: 0.66rem; font-weight: 700; color: white; padding: 1px 5px; border-radius: 5px; }
+    .b-F { background: var(--fly); } .b-R { background: var(--ride); } .b-N { background: var(--neon); } .b-M { background: var(--mega); }
+    .rarity-tag { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
+    .note { font-size: 0.84rem; color: var(--text); background: #fff9fb; padding: 8px 10px; border-radius: 10px; }
     .wfl-bar { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
-    .wfl-btn {
-      flex: 1; padding: 6px; border-radius: 10px; border: 1.5px solid var(--border);
-      background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer;
-    }
+    .wfl-btn { flex: 1; padding: 6px; border-radius: 10px; border: 1.5px solid var(--border); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .wfl-btn:hover { background: var(--pink-light); }
     .wfl-btn.voted { background: var(--pink); color: white; border-color: var(--pink); }
-
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(61, 44, 53, 0.55);
-      align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(61, 44, 53, 0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-bg.open { display: flex; }
-    .modal {
-      background: white; border-radius: 24px; padding: 24px; width: 100%; max-width: 540px;
-      border: 3px solid var(--pink); max-height: 90vh; overflow-y: auto; position: relative;
-    }
-    .modal h2 { margin-bottom: 12px; color: var(--pink-dark); display: flex; align-items: center; gap: 8px; }
+    .modal { background: white; border-radius: 24px; padding: 24px; width: 100%; max-width: 500px; border: 3px solid var(--pink); max-height: 90vh; overflow-y: auto; }
+    .modal h2 { margin-bottom: 14px; color: var(--pink-dark); }
     .field { margin-bottom: 12px; position: relative; }
     .field label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; }
-    .field input, .field textarea {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem;
-    }
-    .check-row { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
-    .check-row label { display: flex; align-items: center; gap: 4px; font-weight: 700; cursor: pointer; }
-    .error-msg { color: #e11d48; font-size: 0.83rem; font-weight: 700; margin-top: 6px; display: none; word-break: break-word; }
-
-    .ac-list {
-      position: absolute; left: 0; right: 0; top: 100%; background: white;
-      border: 2px solid var(--pink); border-radius: 14px; max-height: 210px;
-      overflow-y: auto; z-index: 120; box-shadow: 0 8px 20px rgba(0,0,0,0.12); display: none;
-    }
-    .ac-list.open { display: block; }
-    .ac-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 12px; cursor: pointer; border-bottom: 1px solid var(--border);
-    }
+    .field input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem; }
+    .ac-list { position: absolute; left: 0; right: 0; top: 100%; background: white; border: 2px solid var(--pink); border-radius: 12px; max-height: 200px; overflow-y: auto; z-index: 120; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .ac-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
     .ac-item:hover { background: var(--pink-light); }
-    .ac-left { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; }
-    .ac-left img { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; background: #fff8fa; }
-
-    .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--border);
-      background: white; font-weight: 700; font-size: 0.85rem; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--pink-dark); color: white; border-color: var(--pink-dark); }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .list-item {
-      background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .verify-box {
-      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px;
-      padding: 14px; margin-bottom: 16px;
-    }
-    .code-pill {
-      display: inline-block; background: white; border: 1.5px dashed #10b981;
-      padding: 4px 10px; border-radius: 8px; font-weight: 700; color: #047857; margin: 6px 0;
-    }
-
-    footer {
-      text-align: center; padding: 24px 16px; border-top: 2px solid var(--border);
-      background: white; margin-top: 40px; color: var(--muted); font-size: 0.88rem;
-    }
-    footer p { margin-bottom: 8px; }
-
-    @media (max-width: 600px) {
-      .hero { flex-direction: column; text-align: center; }
-      .trade-boxes { grid-template-columns: 1fr; }
-    }
+    .check-row { display: flex; gap: 12px; margin-top: 6px; }
+    .check-row label { display: flex; align-items: center; gap: 4px; font-weight: 600; cursor: pointer; }
+    .error-msg { color: #e11d48; font-size: 0.82rem; font-weight: 700; margin-top: 6px; display: none; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    .tab-btn { padding: 7px 14px; border-radius: 999px; border: none; background: var(--bg); font-weight: 700; cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+    .tab-btn.active { background: var(--pink); color: white; }
+    .list-item { background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; font-size: 0.88rem; }
+    footer { text-align: center; margin-top: 48px; padding: 20px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); }
+    @media (max-width: 600px) { .hero { flex-direction: column; text-align: center; } .trade-boxes { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-  <svg style="display:none;">
-    <symbol id="calico-cat-icon" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="48" fill="#ff9ebb"/>
-      <polygon points="24,42 30,18 46,34" fill="#ffffff"/>
-      <polygon points="76,42 70,18 54,34" fill="#ffffff"/>
-      <polygon points="28,39 32,24 42,34" fill="#ffb6c1"/>
-      <polygon points="72,39 68,24 58,34" fill="#ffb6c1"/>
-      <ellipse cx="50" cy="56" rx="30" ry="24" fill="#ffffff"/>
-      <circle cx="39" cy="53" r="4" fill="#3d2831"/>
-      <circle cx="61" cy="53" r="4" fill="#3d2831"/>
-      <ellipse cx="32" cy="59" rx="4.5" ry="2.5" fill="#ffb6c1"/>
-      <ellipse cx="68" cy="59" rx="4.5" ry="2.5" fill="#ffb6c1"/>
-      <polygon points="47,60 53,60 50,64" fill="#ff7aa8"/>
-      <path d="M44,66 Q50,71 56,66" stroke="#3d2831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    </symbol>
-  </svg>
-
   <header>
-    <a class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-      <svg class="cat-avatar"><use href="#calico-cat-icon"/></svg>
+    <div class="logo">
+      <img id="navLogo" class="cat-avatar" alt="CalicoTrades Cat" />
       <span>CalicoTrades</span>
-    </a>
-    <div class="nav-actions" id="navActions">
-      <button class="btn btn-outline" onclick="openAuthModal()">Sign In / Sign Up</button>
-      <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
     </div>
+    <div class="nav-actions" id="navActions"></div>
   </header>
 
   <main class="container">
     <section class="hero">
       <div>
-        <div class="hero-badges">
-          <span class="hero-badge">🐾 ADOPT ME! TRADING HUB</span>
-          <span class="hero-badge" id="petCountBadge">⏳ Loading Adopt Me! pets...</span>
-          <span class="hero-badge" id="dbStatusBadge">🟡 Connecting to database...</span>
+        <div class="status-row">
+          <span class="hero-badge" id="dbBadge">⏳ Connecting database...</span>
+          <span class="hero-badge" id="petCountBadge">🐾 Loading Adopt Me pets...</span>
         </div>
         <h1>Find a purr-fect trade for your pets</h1>
-        <p>Search 800+ Adopt Me! pets, verify your Roblox profile, send live offers, and vote Win / Fair / Lose with the community.</p>
+        <p>Browse active Adopt Me listings, filter by Listed or Looking For, vote Win / Fair / Lose, and message traders safely.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
-          <a href="https://discord.gg/GQejZqakrq" target="_blank" rel="noopener noreferrer" class="btn btn-outline">💬 Join Our Discord</a>
+          <a class="btn btn-outline" href="https://discord.gg" target="_blank" rel="noopener">💬 Join Our Discord</a>
         </div>
       </div>
-      <svg class="hero-mascot"><use href="#calico-cat-icon"/></svg>
+      <img id="heroLogo" class="mascot-hero" alt="CalicoTrades Mascot" />
     </section>
 
     <section class="filter-panel">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search active trades by pet name (e.g., Abyssinian Cat, Shadow Dragon, Cow)..." oninput="renderTrades()">
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search pets (e.g., Abyssinian Cat, Cow, Turtle)..." oninput="renderTrades()">
+        <div class="side-toggle" id="sideToggle">
+          <button class="side-btn active" onclick="setSearchSide('all', this)">All</button>
+          <button class="side-btn" onclick="setSearchSide('listed', this)">Listed</button>
+          <button class="side-btn" onclick="setSearchSide('looking', this)">Looking For</button>
+        </div>
+      </div>
+
       <div class="pill-row" id="rarityFilters">
         <button class="pill active" onclick="setRarity('All', this)">All Rarities</button>
         <button class="pill" onclick="setRarity('Common', this)">Common</button>
@@ -256,6 +144,7 @@
         <button class="pill" onclick="setRarity('Ultra-Rare', this)">Ultra-Rare</button>
         <button class="pill" onclick="setRarity('Legendary', this)">Legendary</button>
       </div>
+
       <div class="pill-row" id="modFilters">
         <button class="pill" data-mod="F" onclick="toggleMod('F', this)">Fly (F)</button>
         <button class="pill" data-mod="R" onclick="toggleMod('R', this)">Ride (R)</button>
@@ -264,32 +153,23 @@
       </div>
     </section>
 
-    <section class="grid" id="tradesGrid">
-      <p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:30px;">Loading live trades...</p>
-    </section>
+    <section class="grid" id="tradesGrid"></section>
   </main>
 
   <footer>
-    <p><strong>CalicoTrades</strong> — Cat-Themed Adopt Me! Trading Community</p>
-    <p><a href="https://discord.gg/GQejZqakrq" target="_blank" rel="noopener noreferrer" style="color:var(--pink-dark); font-weight:700;">Join our official Discord server (discord.gg/GQejZqakrq)</a></p>
-    <p style="font-size:0.8rem; margin-top:8px;">Not affiliated with Adopt Me! Roblox.</p>
+    <p><strong>CalicoTrades</strong> — Cat-Themed Adopt Me Trading Community</p>
+    <p style="margin:6px 0;"><a href="https://discord.gg" target="_blank" rel="noopener" style="color:var(--pink-dark);font-weight:700;">Join our Discord Server</a></p>
+    <p>Not affiliated with Adopt Me! Roblox.</p>
   </footer>
 
   <!-- Auth Modal -->
   <div class="modal-bg" id="authModal">
     <div class="modal">
-      <h2><svg class="cat-avatar" style="width:30px;height:30px;"><use href="#calico-cat-icon"/></svg> Sign In or Create Account</h2>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">Use your exact <strong>Roblox Username</strong> so players can find you in-game. Never use your Roblox password—create a separate password just for CalicoTrades!</p>
-      <div class="field">
-        <label>Roblox Username *</label>
-        <input type="text" id="authUsername" placeholder="Your exact Roblox username">
-      </div>
-      <div class="field">
-        <label>CalicoTrades Password *</label>
-        <input type="password" id="authPassword" placeholder="Create a site password">
-      </div>
+      <h2>🐾 Welcome to CalicoTrades</h2>
+      <div class="field"><label>Roblox Username</label><input type="text" id="authUser" placeholder="Your Roblox username"></div>
+      <div class="field"><label>Password</label><input type="password" id="authPass" placeholder="Create or enter password"></div>
       <div class="error-msg" id="authError"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModal('authModal')">Cancel</button>
         <button class="btn btn-primary" onclick="submitAuth()">Continue</button>
       </div>
@@ -297,12 +177,12 @@
   </div>
 
   <!-- Post Trade Modal -->
-  <div class="modal-bg" id="postModal">
+  <div class="modal-bg" id="tradeModal">
     <div class="modal">
       <h2>🐾 Post a New Trade</h2>
       <div class="field">
-        <label>Pet You Are Trading * (Type to search)</label>
-        <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Abyssinian Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
+        <label>Pet You Are Listing (Trading) *</label>
+        <input type="text" id="offerPetInput" placeholder="Type to search pets..." oninput="filterAC('offer')" onfocus="filterAC('offer')">
         <div class="ac-list" id="offerAC"></div>
         <div class="check-row">
           <label><input type="checkbox" value="F" class="offer-mod"> Fly</label>
@@ -311,10 +191,9 @@
           <label><input type="checkbox" value="M" class="offer-mod"> Mega</label>
         </div>
       </div>
-
       <div class="field">
-        <label>Pet You Are Looking For * (Type to search)</label>
-        <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Cow, Turtle)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
+        <label>Pet You Are Looking For *</label>
+        <input type="text" id="wantPetInput" placeholder="Type to search pets..." oninput="filterAC('want')" onfocus="filterAC('want')">
         <div class="ac-list" id="wantAC"></div>
         <div class="check-row">
           <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
@@ -323,340 +202,199 @@
           <label><input type="checkbox" value="M" class="want-mod"> Mega</label>
         </div>
       </div>
-
       <div class="field">
         <label>Trade Note (No links allowed)</label>
         <input type="text" id="tradeNote" placeholder="e.g., Can add randoms if needed!">
       </div>
-      <div class="error-msg" id="postError"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
-        <button class="btn btn-outline" onclick="closeModal('postModal')">Cancel</button>
+      <div class="error-msg" id="tradeError"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('tradeModal')">Cancel</button>
         <button class="btn btn-primary" onclick="submitTrade()">Post Listing</button>
       </div>
     </div>
   </div>
 
-  <!-- Make Offer Modal -->
+  <!-- Offer Modal -->
   <div class="modal-bg" id="offerModal">
     <div class="modal">
       <h2>🎁 Make an Offer</h2>
-      <p id="offerTargetText" style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;"></p>
       <div class="field">
-        <label>Pet You Are Offering * (Type to search)</label>
-        <input type="text" id="makeOfferSearch" placeholder="Type pet name..." autocomplete="off" oninput="filterPetAC('makeOffer')" onfocus="filterPetAC('makeOffer')">
-        <div class="ac-list" id="makeOfferAC"></div>
+        <label>Pet You Are Offering *</label>
+        <input type="text" id="bidPetInput" placeholder="Type to search pets..." oninput="filterAC('bid')" onfocus="filterAC('bid')">
+        <div class="ac-list" id="bidAC"></div>
         <div class="check-row">
-          <label><input type="checkbox" value="F" class="makeoffer-mod"> Fly</label>
-          <label><input type="checkbox" value="R" class="makeoffer-mod"> Ride</label>
-          <label><input type="checkbox" value="N" class="makeoffer-mod"> Neon</label>
-          <label><input type="checkbox" value="M" class="makeoffer-mod"> Mega</label>
+          <label><input type="checkbox" value="F" class="bid-mod"> Fly</label>
+          <label><input type="checkbox" value="R" class="bid-mod"> Ride</label>
+          <label><input type="checkbox" value="N" class="bid-mod"> Neon</label>
+          <label><input type="checkbox" value="M" class="bid-mod"> Mega</label>
         </div>
       </div>
       <div class="error-msg" id="offerError"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModal('offerModal')">Cancel</button>
         <button class="btn btn-primary" onclick="submitOffer()">Send Offer</button>
       </div>
     </div>
   </div>
 
-  <!-- Message Modal -->
-  <div class="modal-bg" id="msgModal">
-    <div class="modal">
-      <h2>💬 Message <span id="msgRecipientTitle"></span></h2>
-      <div class="field">
-        <label>Your Message (No links or URLs allowed)</label>
-        <textarea id="msgBody" rows="3" placeholder="Say hi and coordinate your Roblox trade!"></textarea>
-      </div>
-      <div class="error-msg" id="msgError"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
-        <button class="btn btn-outline" onclick="closeModal('msgModal')">Cancel</button>
-        <button class="btn btn-primary" onclick="sendMessage()">Send Message</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Profile Dashboard Modal -->
+  <!-- Profile Modal -->
   <div class="modal-bg" id="profileModal">
-    <div class="modal" style="max-width: 640px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0;">
-          <svg class="cat-avatar" style="width:32px;height:32px;"><use href="#calico-cat-icon"/></svg>
-          <span id="profileHeaderName">My Profile</span>
-        </h2>
-        <button class="btn btn-outline btn-sm" onclick="logout()">Sign Out</button>
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 id="profileTitle" style="margin:0;">My Profile</h2>
+        <button class="btn btn-outline btn-sm" onclick="logout()">Log Out</button>
       </div>
-
-      <div class="verify-box" id="verifySection"></div>
-
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('listings', this)">My Listings</button>
-        <button class="tab-btn" onclick="switchTab('offers', this)">Offers Received</button>
-        <button class="tab-btn" onclick="switchTab('messages', this)">Messages</button>
+        <button class="tab-btn active" onclick="switchProfileTab('listings', this)">My Listings</button>
+        <button class="tab-btn" onclick="switchProfileTab('offers', this)">Offers Received</button>
+        <button class="tab-btn" onclick="switchProfileTab('messages', this)">Messages</button>
       </div>
-
-      <div class="tab-pane active" id="tab-listings"></div>
-      <div class="tab-pane" id="tab-offers"></div>
-      <div class="tab-pane" id="tab-messages"></div>
-
-      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+      <div id="profileContent"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
         <button class="btn btn-outline" onclick="closeModal('profileModal')">Close</button>
       </div>
     </div>
   </div>
-
   <script>
-    const SB_URL = "https://hcorbomxtkgsfrqcenkx.supabase.co";
-    const SB_KEY = "sb_publishable_Qy0RWekUtOvN0Ho5tUes7A_7UahSEol";
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Qy0RWekUtOvN0Ho5tUes7A_7UahSEol";
 
-    // Direct Supabase REST helper (works cleanly with sb_publishable_ keys)
-    async function sbFetch(path, options = {}) {
-      const headers = {
-        "apikey": SB_KEY,
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      };
-      const res = await fetch(`${SB_URL}/rest/v1/${path}`, { ...options, headers });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
-      if (!res.ok) {
-        const msg = (data && (data.message || data.hint || data.details)) || `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      return data;
-    }
+    const CAT_SVG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#ffd6e5" stroke="#ff7aa8" stroke-width="4"/><polygon points="28,52 34,20 54,40" fill="#ffffff" stroke="#3d2c35" stroke-width="3" stroke-linejoin="round"/><polygon points="92,52 86,20 66,40" fill="#ffffff" stroke="#3d2c35" stroke-width="3" stroke-linejoin="round"/><polygon points="33,47 37,28 49,40" fill="#ff9ebb"/><polygon points="87,47 83,28 71,40" fill="#ff9ebb"/><ellipse cx="60" cy="68" rx="36" ry="30" fill="#ffffff" stroke="#3d2c35" stroke-width="3"/><circle cx="46" cy="65" r="4.5" fill="#3d2c35"/><circle cx="74" cy="65" r="4.5" fill="#3d2c35"/><circle cx="47.5" cy="63.5" r="1.5" fill="#ffffff"/><circle cx="75.5" cy="63.5" r="1.5" fill="#ffffff"/><ellipse cx="37" cy="73" rx="5" ry="3" fill="#ffb3cb"/><ellipse cx="83" cy="73" rx="5" ry="3" fill="#ffb3cb"/><polygon points="57,72 63,72 60,76" fill="#ff7aa8"/><path d="M53,78 Q60,83 60,76 Q60,83 67,78" fill="none" stroke="#3d2c35" stroke-width="2.5" stroke-linecap="round"/></svg>');
 
-    let ALL_PETS = [
-      { name: "Abyssinian Cat", rarity: "Rare" },
-      { name: "Alley Cat", rarity: "Ultra-Rare" },
-      { name: "Bat Dragon", rarity: "Legendary" },
-      { name: "Binturong", rarity: "Ultra-Rare" },
-      { name: "Black Panther", rarity: "Uncommon" },
-      { name: "Blue Cat", rarity: "Uncommon" },
-      { name: "Blue Dog", rarity: "Uncommon" },
-      { name: "Cat", rarity: "Common" },
-      { name: "Chocolate Chip Bat Dragon", rarity: "Legendary" },
-      { name: "Cow", rarity: "Rare" },
-      { name: "Crow", rarity: "Legendary" },
-      { name: "Dog", rarity: "Common" },
-      { name: "Elephant", rarity: "Rare" },
-      { name: "Evil Unicorn", rarity: "Legendary" },
-      { name: "Frost Dragon", rarity: "Legendary" },
-      { name: "Ginger Cat", rarity: "Ultra-Rare" },
-      { name: "Giraffe", rarity: "Legendary" },
-      { name: "Kangaroo", rarity: "Legendary" },
-      { name: "Leopard Cat", rarity: "Rare" },
-      { name: "Maneki-Neko", rarity: "Legendary" },
-      { name: "Munchkin Cat", rarity: "Ultra-Rare" },
-      { name: "Owl", rarity: "Legendary" },
-      { name: "Parrot", rarity: "Legendary" },
-      { name: "Persian Cat", rarity: "Ultra-Rare" },
-      { name: "Pig", rarity: "Rare" },
-      { name: "Pink Cat", rarity: "Uncommon" },
-      { name: "Pudding Cat", rarity: "Rare" },
-      { name: "Scarecrow Cat", rarity: "Ultra-Rare" },
-      { name: "Shadow Dragon", rarity: "Legendary" },
-      { name: "Siamese Cat", rarity: "Rare" },
-      { name: "Snow Cat", rarity: "Uncommon" },
-      { name: "Strawberry Shortcake Bat Dragon", rarity: "Legendary" },
-      { name: "Turtle", rarity: "Legendary" }
+    document.getElementById("navLogo").src = CAT_SVG;
+    document.getElementById("heroLogo").src = CAT_SVG;
+
+    const SAMPLE_TRADES = [
+      { id: "sample-1", isSample: true, owner: "MochiKitten", offer_pet: { name: "Abyssinian Cat", rarity: "Rare", mods: ["N", "R"] }, want_pet: { name: "Strawberry Shortcake Bat Dragon", rarity: "Legendary", mods: ["R"] }, note: "Aging it up to luminous! Can add a Ride Potion.", votes_w: 5, votes_f: 9, votes_l: 1 },
+      { id: "sample-2", isSample: true, owner: "PurrfectPaws", offer_pet: { name: "Blue Cat", rarity: "Uncommon", mods: ["M", "F", "R"] }, want_pet: { name: "Cow", rarity: "Rare", mods: ["N", "R"] }, note: "Super cute mega! Looking for fair offers.", votes_w: 7, votes_f: 4, votes_l: 0 },
+      { id: "sample-3", isSample: true, owner: "CalicoQueens", offer_pet: { name: "Turtle", rarity: "Legendary", mods: ["F", "R"] }, want_pet: { name: "Alley Cat", rarity: "Ultra-Rare", mods: ["M", "R"] }, note: "Obsessed with Alley Cats rn <3", votes_w: 3, votes_f: 6, votes_l: 2 },
+      { id: "sample-4", isSample: true, owner: "WhiskerSwap", offer_pet: { name: "Pink Cat", rarity: "Uncommon", mods: ["R"] }, want_pet: { name: "Kangaroo", rarity: "Legendary", mods: ["F", "R"] }, note: "2019 OG pet! Open to neon legs too.", votes_w: 4, votes_f: 5, votes_l: 1 }
     ];
 
-    let currentUser = JSON.parse(localStorage.getItem("calico_user")) || null;
-    let userVotes = JSON.parse(localStorage.getItem("calico_votes")) || {};
-    let verifiedUsersMap = {};
-    let allTrades = [];
+    let PETS = [
+      { name: "Abyssinian Cat", rarity: "Rare" }, { name: "Blue Cat", rarity: "Uncommon" },
+      { name: "Shadow Dragon", rarity: "Legendary" }, { name: "Bat Dragon", rarity: "Legendary" },
+      { name: "Frost Dragon", rarity: "Legendary" }, { name: "Strawberry Shortcake Bat Dragon", rarity: "Legendary" },
+      { name: "Chocolate Chip Bat Dragon", rarity: "Legendary" }, { name: "Turtle", rarity: "Legendary" },
+      { name: "Kangaroo", rarity: "Legendary" }, { name: "Cow", rarity: "Rare" },
+      { name: "Alley Cat", rarity: "Ultra-Rare" }, { name: "Ginger Cat", rarity: "Ultra-Rare" },
+      { name: "Persian Cat", rarity: "Ultra-Rare" }, { name: "Siamese Cat", rarity: "Rare" },
+      { name: "Leopard Cat", rarity: "Rare" }, { name: "Pudding Cat", rarity: "Rare" },
+      { name: "Snow Cat", rarity: "Uncommon" }, { name: "Black Panther", rarity: "Uncommon" },
+      { name: "Pink Cat", rarity: "Uncommon" }, { name: "Cat", rarity: "Common" }, { name: "Dog", rarity: "Common" }
+    ];
+
+    let currentUser = localStorage.getItem("calicotrades_user") || null;
+    let liveTrades = [];
     let selectedRarity = "All";
     let selectedMods = [];
+    let searchSide = "all";
     let activeOfferTrade = null;
-    let activeMsgRecipient = null;
+    let votedTrades = JSON.parse(localStorage.getItem("calicotrades_votes") || "{}");
 
-    function getPetIconUrl(petName) {
-      const clean = petName.trim().replace(/ /g, "_");
-      return `https://adoptme.fandom.com/wiki/Special:FilePath/${encodeURIComponent(clean)}.png?width=96`;
+    async function sbFetch(path, options = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=representation",
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      return res.status === 204 ? null : res.json();
     }
 
-    const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
-
+    function getPetIconUrl(petName) {
+      const formatted = encodeURIComponent(petName.replace(/ /g, "_")) + ".png";
+      return `https://fandom.com{formatted}`;
+    }
     function loadWikiPets() {
-      const cached = localStorage.getItem("calico_wiki_pets_v2");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Date.now() - parsed.ts < 86400000 && parsed.pets.length > 200) {
-          ALL_PETS = parsed.pets;
-          document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
-          return;
-        }
-      }
-
       const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
-      let fetchedMap = new Map();
-      ALL_PETS.forEach(p => fetchedMap.set(p.name, p));
-      let completed = 0;
-
+      let loadedMap = new Map(PETS.map(p => [p.name, p]));
       rarities.forEach(rarity => {
         const cbName = "wikiCb_" + rarity.replace("-", "");
         window[cbName] = function(data) {
           if (data && data.query && data.query.categorymembers) {
             data.query.categorymembers.forEach(item => {
               if (!item.title.includes(":") && !item.title.includes("/")) {
-                fetchedMap.set(item.title, { name: item.title, rarity });
+                loadedMap.set(item.title, { name: item.title, rarity });
               }
             });
-          }
-          completed++;
-          if (completed === rarities.length) {
-            ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-            localStorage.setItem("calico_wiki_pets_v2", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
-            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
+            PETS = Array.from(loadedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+            document.getElementById("petCountBadge").textContent = `🐾 ${PETS.length} Adopt Me pets loaded`;
           }
         };
-        const script = document.createElement("script");
-        script.src = `https://adoptme.fandom.com/api.php?action=query&list=categorymembers&cmtitle=Category:${rarity}_Pets&cmlimit=500&format=json&callback=${cbName}`;
-        document.body.appendChild(script);
+        const s = document.createElement("script");
+        s.src = `https://fandom.com{rarity}_Pets&cmlimit=500&format=json&callback=${cbName}`;
+        document.body.appendChild(s);
       });
     }
 
-    function filterPetAC(prefix) {
-      const input = document.getElementById(prefix + "Search");
-      const list = document.getElementById(prefix + "AC");
-      const q = input.value.trim().toLowerCase();
-
-      const matches = ALL_PETS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 30);
-      if (!matches.length) {
-        list.classList.remove("open");
-        return;
-      }
-
-      list.innerHTML = matches.map(p => `
-        <div class="ac-item" onclick="selectPetAC('${prefix}', '${p.name.replace(/'/g, "\\'")}')">
-          <div class="ac-left">
-            <img src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-            <span>${p.name}</span>
-          </div>
-          <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">${p.rarity}</span>
-        </div>
-      `).join("");
-      list.classList.add("open");
-    }
-
-    function selectPetAC(prefix, name) {
-      document.getElementById(prefix + "Search").value = name;
-      document.getElementById(prefix + "AC").classList.remove("open");
-    }
-
-    document.addEventListener("click", e => {
-      if (!e.target.closest(".field")) {
-        document.querySelectorAll(".ac-list").forEach(el => el.classList.remove("open"));
-      }
-    });
-
-    function updateNavbar() {
+    function updateNav() {
       const nav = document.getElementById("navActions");
       if (currentUser) {
-        const vBadge = currentUser.roblox_verified ? `<span class="verified-badge">✓ Verified</span>` : "";
-        nav.innerHTML = `
-          <button class="btn btn-outline" onclick="openProfileModal()">
-            <svg class="cat-avatar" style="width:22px;height:22px;"><use href="#calico-cat-icon"/></svg>
-            @${currentUser.username} ${vBadge}
-          </button>
-          <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
-        `;
+        nav.innerHTML = `<button class="btn btn-outline" onclick="openProfile()"><img src="${CAT_SVG}" style="width:20px;height:20px;border-radius:50%;"> @${currentUser}</button><button class="btn btn-primary" onclick="openModal('tradeModal')">+ Post a Trade</button>`;
       } else {
-        nav.innerHTML = `
-          <button class="btn btn-outline" onclick="openAuthModal()">Sign In / Sign Up</button>
-          <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
-        `;
+        nav.innerHTML = `<button class="btn btn-outline" onclick="openModal('authModal')">Sign In / Sign Up</button><button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>`;
       }
     }
 
-    function openAuthModal() {
-      document.getElementById("authError").style.display = "none";
-      document.getElementById("authModal").classList.add("open");
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    async function hashPass(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function handlePostClick() {
+      if (!currentUser) openModal("authModal");
+      else openModal("tradeModal");
     }
 
     async function submitAuth() {
-      const username = document.getElementById("authUsername").value.trim();
-      const pass = document.getElementById("authPassword").value;
+      const user = document.getElementById("authUser").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
       const err = document.getElementById("authError");
-
-      if (!username || !pass) {
-        err.textContent = "Please enter both your Roblox username and a password.";
-        err.style.display = "block";
-        return;
-      }
-      if (containsLink(username)) {
-        err.textContent = "Invalid username.";
-        err.style.display = "block";
-        return;
-      }
-
+      err.style.display = "none";
+      if (!user || !pass) { err.textContent = "Please enter both a username and password."; err.style.display = "block"; return; }
       try {
-        const pwHash = await hashPass(pass);
-        const rows = await sbFetch(`profiles?username=ilike.${encodeURIComponent(username)}&select=*`);
-        const existing = rows && rows.length ? rows[0] : null;
-
-        if (existing) {
-          if (existing.password_hash !== pwHash) {
-            err.textContent = "Incorrect password for this username.";
-            err.style.display = "block";
-            return;
-          }
-          currentUser = existing;
+        const existing = await sbFetch(`profiles?username=eq.${encodeURIComponent(user)}`);
+        if (existing && existing.length > 0) {
+          if (existing[0].password_hash !== pass) { err.textContent = "Incorrect password for that username."; err.style.display = "block"; return; }
         } else {
-          const verifyCode = "calico-" + Math.floor(1000 + Math.random() * 9000);
-          const createdRows = await sbFetch("profiles", {
-            method: "POST",
-            headers: { "Prefer": "return=representation" },
-            body: JSON.stringify({ username, password_hash: pwHash, roblox_verified: false, verify_code: verifyCode })
-          });
-          currentUser = createdRows[0];
+          await sbFetch("profiles", { method: "POST", body: JSON.stringify({ username: user, password_hash: pass }) });
         }
-
-        localStorage.setItem("calico_user", JSON.stringify(currentUser));
-        updateNavbar();
+        currentUser = user;
+        localStorage.setItem("calicotrades_user", user);
         closeModal("authModal");
+        updateNav();
         renderTrades();
-      } catch (e) {
-        err.textContent = "Supabase error: " + e.message;
-        err.style.display = "block";
-      }
+      } catch (e) { err.textContent = "Database error: " + e.message; err.style.display = "block"; }
     }
 
     function logout() {
       currentUser = null;
-      localStorage.removeItem("calico_user");
-      updateNavbar();
+      localStorage.removeItem("calicotrades_user");
       closeModal("profileModal");
+      updateNav();
       renderTrades();
     }
 
     async function loadTrades() {
+      const badge = document.getElementById("dbBadge");
       try {
-        const profs = await sbFetch("profiles?select=username,roblox_verified");
-        if (profs) {
-          verifiedUsersMap = {};
-          profs.forEach(p => verifiedUsersMap[p.username.toLowerCase()] = p.roblox_verified);
-        }
-
         const data = await sbFetch("trades?status=eq.active&order=created_at.desc");
-        document.getElementById("dbStatusBadge").textContent = "🟢 Live Database Connected";
-        allTrades = data || [];
-        renderTrades();
+        liveTrades = data || [];
+        badge.textContent = "🟢 Live Database Connected";
       } catch (e) {
-        document.getElementById("dbStatusBadge").textContent = "🔴 Database Error";
-        document.getElementById("tradesGrid").innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#e11d48; padding:24px;">Database error: ${e.message}</p>`;
+        badge.textContent = "⚠️ Database offline (showing sample trades)";
       }
+      renderTrades();
+    }
+
+    function setSearchSide(side, btn) {
+      searchSide = side;
+      document.querySelectorAll("#sideToggle .side-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTrades();
     }
 
     function setRarity(r, btn) {
@@ -667,423 +405,242 @@
     }
 
     function toggleMod(m, btn) {
-      if (selectedMods.includes(m)) {
-        selectedMods = selectedMods.filter(x => x !== m);
-        btn.classList.remove("active");
-      } else {
-        selectedMods.push(m);
-        btn.classList.add("active");
-      }
+      if (selectedMods.includes(m)) { selectedMods = selectedMods.filter(x => x !== m); btn.classList.remove("active"); }
+      else { selectedMods.push(m); btn.classList.add("active"); }
       renderTrades();
     }
 
-    function renderBadges(pet) {
-      let html = `<span class="badge b-rarity">${pet.rarity}</span>`;
-      (pet.mods || []).forEach(m => {
-        html += `<span class="badge b-${m}">${m}</span>`;
-      });
-      return html;
+    function renderBadges(mods) {
+      if (!mods || !mods.length) return "";
+      return `<div class="badges">${mods.map(m => `<span class="badge b-${m}">${m}</span>`).join("")}</div>`;
     }
 
     function renderTrades() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const grid = document.getElementById("tradesGrid");
+      const allTrades = [...liveTrades, ...SAMPLE_TRADES];
 
       const filtered = allTrades.filter(t => {
-        const matchSearch = t.offer_pet.name.toLowerCase().includes(q) || t.want_pet.name.toLowerCase().includes(q);
-        const matchRarity = selectedRarity === "All" || t.offer_pet.rarity === selectedRarity || t.want_pet.rarity === selectedRarity;
-        const combinedMods = [...(t.offer_pet.mods || []), ...(t.want_pet.mods || [])];
-        const matchMods = selectedMods.every(m => combinedMods.includes(m));
-        return matchSearch && matchRarity && matchMods;
+        const offerName = t.offer_pet.name.toLowerCase();
+        const wantName = t.want_pet.name.toLowerCase();
+        let matchesSearch = true;
+        if (q) {
+          if (searchSide === "listed") matchesSearch = offerName.includes(q);
+          else if (searchSide === "looking") matchesSearch = wantName.includes(q);
+          else matchesSearch = offerName.includes(q) || wantName.includes(q);
+        }
+        const matchesRarity = selectedRarity === "All" ||
+          (searchSide === "listed" ? t.offer_pet.rarity === selectedRarity :
+           searchSide === "looking" ? t.want_pet.rarity === selectedRarity :
+           (t.offer_pet.rarity === selectedRarity || t.want_pet.rarity === selectedRarity));
+        const targetMods = searchSide === "listed" ? t.offer_pet.mods :
+          searchSide === "looking" ? t.want_pet.mods :
+          [...t.offer_pet.mods, ...t.want_pet.mods];
+        const matchesMods = selectedMods.every(m => targetMods.includes(m));
+        return matchesSearch && matchesRarity && matchesMods;
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:40px;">No active trades match your search yet — click <strong>+ Post a Trade</strong> to add the first one! 🐾</p>`;
+        grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--muted); padding: 40px;">No matching trades found right now — try switching between Listed / Looking For or post your own! 🐾</p>`;
         return;
       }
 
       grid.innerHTML = filtered.map(t => {
-        const isVerified = verifiedUsersMap[t.owner.toLowerCase()];
-        const vTag = isVerified ? `<span class="verified-badge" title="Verified Roblox Account">✓ Verified</span>` : "";
-        const myVote = userVotes[t.id];
-        const isMine = currentUser && currentUser.username.toLowerCase() === t.owner.toLowerCase();
-
-        return `
-          <div class="trade-card">
-            <div class="card-header">
-              <div class="user-info">
-                <svg class="cat-avatar" style="width:24px;height:24px;"><use href="#calico-cat-icon"/></svg>
-                <span>@${t.owner}</span>
-                ${vTag}
-              </div>
-              <span style="color:var(--muted); font-size:0.75rem;">Adopt Me!</span>
-            </div>
-
-            <div class="trade-boxes">
-              <div class="side-box">
-                <div class="side-label">Trading</div>
-                <img class="pet-thumb" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.offer_pet.name}</div>
-                <div class="badges">${renderBadges(t.offer_pet)}</div>
-              </div>
-              <div class="side-box">
-                <div class="side-label">Looking For</div>
-                <img class="pet-thumb" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-                <div class="pet-name">${t.want_pet.name}</div>
-                <div class="badges">${renderBadges(t.want_pet)}</div>
+        const userVote = votedTrades[t.id];
+        return `<div class="trade-card">
+          <div class="card-header">
+            <span class="user-tag"><img src="${CAT_SVG}" style="width:20px;height:20px;border-radius:50%;"> @${t.owner}</span>
+            ${t.isSample ? `<span class="sample-tag">Featured</span>` : (currentUser && currentUser !== t.owner ? `<button class="btn btn-outline btn-sm" onclick='startOffer(${JSON.stringify(t).replace(/'/g, "&apos;")})'>Make Offer</button>` : "")}
+          </div>
+          <div class="trade-boxes">
+            <div class="side-box">
+              <div class="side-label">Listed (Trading)</div>
+              <div class="pet-chip">
+                <img class="pet-icon" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${CAT_SVG}'" alt="">
+                <div><div>${t.offer_pet.name}</div><span class="rarity-tag">${t.offer_pet.rarity}</span>${renderBadges(t.offer_pet.mods)}</div>
               </div>
             </div>
-
-            ${t.note ? `<div class="note">💬 ${t.note}</div>` : ""}
-
-            ${!isMine ? `
-              <div class="card-actions">
-                <button class="btn btn-primary btn-sm" onclick="openOfferModal(${t.id})">🎁 Offer</button>
-                <button class="btn btn-outline btn-sm" onclick="openMsgModal('${t.owner}')">💬 Message</button>
+            <div class="side-box">
+              <div class="side-label">Looking For</div>
+              <div class="pet-chip">
+                <img class="pet-icon" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${CAT_SVG}'" alt="">
+                <div><div>${t.want_pet.name}</div><span class="rarity-tag">${t.want_pet.rarity}</span>${renderBadges(t.want_pet.mods)}</div>
               </div>
-            ` : `<div style="text-align:center; font-size:0.78rem; color:var(--muted); font-weight:700;">Your Listing (Manage in Profile)</div>`}
-
-            <div class="wfl-bar">
-              <button class="wfl-btn ${myVote === 'w' ? 'voted' : ''}" onclick="castVote(${t.id}, 'w')">Win (${t.votes_w})</button>
-              <button class="wfl-btn ${myVote === 'f' ? 'voted' : ''}" onclick="castVote(${t.id}, 'f')">Fair (${t.votes_f})</button>
-              <button class="wfl-btn ${myVote === 'l' ? 'voted' : ''}" onclick="castVote(${t.id}, 'l')">Lose (${t.votes_l})</button>
             </div>
           </div>
-        `;
+          ${t.note ? `<div class="note">💬 ${t.note}</div>` : ""}
+          <div class="wfl-bar">
+            <button class="wfl-btn ${userVote === 'w' ? 'voted' : ''}" onclick="voteTrade('${t.id}', 'w', ${!!t.isSample})">Win (${t.votes_w})</button>
+            <button class="wfl-btn ${userVote === 'f' ? 'voted' : ''}" onclick="voteTrade('${t.id}', 'f', ${!!t.isSample})">Fair (${t.votes_f})</button>
+            <button class="wfl-btn ${userVote === 'l' ? 'voted' : ''}" onclick="voteTrade('${t.id}', 'l', ${!!t.isSample})">Lose (${t.votes_l})</button>
+          </div>
+        </div>`;
       }).join("");
     }
-
-    async function castVote(tradeId, type) {
-      if (!currentUser) { openAuthModal(); return; }
-      if (userVotes[tradeId]) {
-        alert("You have already voted on this trade!");
+    async function voteTrade(id, type, isSample) {
+      if (!currentUser) { openModal("authModal"); return; }
+      if (votedTrades[id]) { alert("You already voted on this trade!"); return; }
+      votedTrades[id] = type;
+      localStorage.setItem("calicotrades_votes", JSON.stringify(votedTrades));
+      if (isSample) {
+        const s = SAMPLE_TRADES.find(x => x.id === id);
+        if (s) s[`votes_${type}`]++;
+        renderTrades();
         return;
       }
-
-      const trade = allTrades.find(t => t.id === tradeId);
-      if (!trade) return;
-
-      const field = `votes_${type}`;
-      const newVal = (trade[field] || 0) + 1;
-
+      const t = liveTrades.find(x => String(x.id) === String(id));
+      if (!t) return;
+      const col = `votes_${type}`;
+      t[col] = (t[col] || 0) + 1;
+      renderTrades();
       try {
-        await sbFetch(`trades?id=eq.${tradeId}`, {
+        await sbFetch(`trades?id=eq.${id}`, {
           method: "PATCH",
-          body: JSON.stringify({ [field]: newVal })
+          body: JSON.stringify({ [col]: t[col] })
         });
-        trade[field] = newVal;
-        userVotes[tradeId] = type;
-        localStorage.setItem("calico_votes", JSON.stringify(userVotes));
-        renderTrades();
-      } catch (e) {
-        alert("Vote error: " + e.message);
-      }
+      } catch (e) {}
     }
+
+    function filterAC(prefix) {
+      const input = document.getElementById(`${prefix}PetInput`);
+      const list = document.getElementById(`${prefix}AC`);
+      const q = input.value.trim().toLowerCase();
+      const matches = PETS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 25);
+      if (!matches.length) { list.style.display = "none"; return; }
+      list.innerHTML = matches.map(p => `
+        <div class="ac-item" onclick="selectAC('${prefix}', '${p.name.replace(/'/g, "\\'")}')">
+          <img src="${getPetIconUrl(p.name)}" onerror="this.src='${CAT_SVG}'" style="width:24px;height:24px;object-fit:contain;">
+          <span>${p.name}</span>
+          <span style="margin-left:auto;font-size:0.75rem;color:var(--muted);">${p.rarity}</span>
+        </div>
+      `).join("");
+      list.style.display = "block";
+    }
+
+    function selectAC(prefix, name) {
+      document.getElementById(`${prefix}PetInput`).value = name;
+      document.getElementById(`${prefix}AC`).style.display = "none";
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".field")) {
+        document.querySelectorAll(".ac-list").forEach(l => l.style.display = "none");
+      }
+    });
 
     function containsLink(text) {
-      return /(https?:\/\/|www\.|\.com|\.net|\.org|\.gg|\.io|roblox\.|discord\.)/i.test(text);
-    }
-
-    function handlePostClick() {
-      if (!currentUser) { openAuthModal(); return; }
-      document.getElementById("postError").style.display = "none";
-      document.getElementById("postModal").classList.add("open");
+      return /(https?:\/\/|www\.|\.com|\.net|\.org|\.gg|\.io|roblox\.com)/i.test(text);
     }
 
     async function submitTrade() {
-      const offerName = document.getElementById("offerSearch").value.trim();
-      const wantName = document.getElementById("wantSearch").value.trim();
+      const offerName = document.getElementById("offerPetInput").value.trim();
+      const wantName = document.getElementById("wantPetInput").value.trim();
       const note = document.getElementById("tradeNote").value.trim();
-      const err = document.getElementById("postError");
-
-      const offerPetObj = ALL_PETS.find(p => p.name.toLowerCase() === offerName.toLowerCase());
-      const wantPetObj = ALL_PETS.find(p => p.name.toLowerCase() === wantName.toLowerCase());
-
-      if (!offerPetObj || !wantPetObj) {
-        err.textContent = "Please pick valid Adopt Me! pets from the search list.";
-        err.style.display = "block";
-        return;
-      }
-      if (containsLink(note)) {
-        err.textContent = "⚠️ Links and URLs are blocked to keep CalicoTrades safe from scammers!";
-        err.style.display = "block";
-        return;
-      }
-
+      const err = document.getElementById("tradeError");
+      err.style.display = "none";
+      if (!offerName || !wantName) { err.textContent = "Please choose both pets!"; err.style.display = "block"; return; }
+      if (containsLink(note)) { err.textContent = "Links and URLs are blocked for safety!"; err.style.display = "block"; return; }
+      const offerPetObj = PETS.find(p => p.name.toLowerCase() === offerName.toLowerCase()) || { name: offerName, rarity: "Rare" };
+      const wantPetObj = PETS.find(p => p.name.toLowerCase() === wantName.toLowerCase()) || { name: wantName, rarity: "Rare" };
       const offerMods = Array.from(document.querySelectorAll(".offer-mod:checked")).map(c => c.value);
       const wantMods = Array.from(document.querySelectorAll(".want-mod:checked")).map(c => c.value);
-
       try {
         await sbFetch("trades", {
           method: "POST",
           body: JSON.stringify({
-            owner: currentUser.username,
+            owner: currentUser,
             offer_pet: { name: offerPetObj.name, rarity: offerPetObj.rarity, mods: offerMods },
             want_pet: { name: wantPetObj.name, rarity: wantPetObj.rarity, mods: wantMods },
-            note: note.replace(/</g, "&lt;")
+            note
           })
         });
-
-        document.getElementById("offerSearch").value = "";
-        document.getElementById("wantSearch").value = "";
-        document.getElementById("tradeNote").value = "";
-        closeModal("postModal");
+        closeModal("tradeModal");
         loadTrades();
-      } catch (e) {
-        err.textContent = "Error posting trade: " + e.message;
-        err.style.display = "block";
-      }
+      } catch (e) { err.textContent = "Error posting trade: " + e.message; err.style.display = "block"; }
     }
 
-    function openOfferModal(tradeId) {
-      if (!currentUser) { openAuthModal(); return; }
-      activeOfferTrade = allTrades.find(t => t.id === tradeId);
-      if (!activeOfferTrade) return;
-      document.getElementById("offerTargetText").textContent = `Offering on @${activeOfferTrade.owner}'s ${activeOfferTrade.offer_pet.name}`;
-      document.getElementById("offerError").style.display = "none";
-      document.getElementById("offerModal").classList.add("open");
+    function startOffer(trade) {
+      if (!currentUser) { openModal("authModal"); return; }
+      activeOfferTrade = trade;
+      openModal("offerModal");
     }
 
     async function submitOffer() {
-      const petName = document.getElementById("makeOfferSearch").value.trim();
+      const petName = document.getElementById("bidPetInput").value.trim();
       const err = document.getElementById("offerError");
-      const petObj = ALL_PETS.find(p => p.name.toLowerCase() === petName.toLowerCase());
-
-      if (!petObj) {
-        err.textContent = "Please select a valid pet from the search suggestions.";
-        err.style.display = "block";
-        return;
-      }
-
-      const mods = Array.from(document.querySelectorAll(".makeoffer-mod:checked")).map(c => c.value);
+      err.style.display = "none";
+      if (!petName || !activeOfferTrade) return;
+      const petObj = PETS.find(p => p.name.toLowerCase() === petName.toLowerCase()) || { name: petName, rarity: "Rare" };
+      const mods = Array.from(document.querySelectorAll(".bid-mod:checked")).map(c => c.value);
       try {
         await sbFetch("offers", {
           method: "POST",
           body: JSON.stringify({
             trade_id: activeOfferTrade.id,
             trade_owner: activeOfferTrade.owner,
-            sender: currentUser.username,
+            sender: currentUser,
             offered_pet: { name: petObj.name, rarity: petObj.rarity, mods }
           })
         });
-
-        alert("Offer sent to @" + activeOfferTrade.owner + "!");
         closeModal("offerModal");
-      } catch (e) {
-        err.textContent = "Error sending offer: " + e.message;
-        err.style.display = "block";
-      }
+        alert("Offer sent to @" + activeOfferTrade.owner + "!");
+      } catch (e) { err.textContent = "Could not send offer: " + e.message; err.style.display = "block"; }
     }
 
-    function openMsgModal(recipient) {
-      if (!currentUser) { openAuthModal(); return; }
-      activeMsgRecipient = recipient;
-      document.getElementById("msgRecipientTitle").textContent = "@" + recipient;
-      document.getElementById("msgBody").value = "";
-      document.getElementById("msgError").style.display = "none";
-      document.getElementById("msgModal").classList.add("open");
+    function openProfile() {
+      document.getElementById("profileTitle").textContent = `@${currentUser}'s Profile`;
+      openModal("profileModal");
+      switchProfileTab("listings", document.querySelector(".tab-btn"));
     }
 
-    async function sendMessage() {
-      const body = document.getElementById("msgBody").value.trim();
-      const err = document.getElementById("msgError");
-
-      if (!body) return;
-      if (containsLink(body)) {
-        err.textContent = "⚠️ Website links and URLs are blocked for scam protection!";
-        err.style.display = "block";
-        return;
-      }
-
-      try {
-        await sbFetch("messages", {
-          method: "POST",
-          body: JSON.stringify({
-            sender: currentUser.username,
-            recipient: activeMsgRecipient,
-            body: body.replace(/</g, "&lt;")
-          })
-        });
-
-        alert("Message sent to @" + activeMsgRecipient + "!");
-        closeModal("msgModal");
-      } catch (e) {
-        err.textContent = "Error sending message: " + e.message;
-        err.style.display = "block";
-      }
-    }
-
-    async function openProfileModal() {
-      if (!currentUser) return;
-      document.getElementById("profileHeaderName").textContent = "@" + currentUser.username;
-      renderVerifyBox();
-      document.getElementById("profileModal").classList.add("open");
-      await loadProfileData();
-    }
-
-    function renderVerifyBox() {
-      const box = document.getElementById("verifySection");
-      if (currentUser.roblox_verified) {
-        box.innerHTML = `
-          <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#047857;">
-            <span>✅ Roblox Account Verified!</span>
-          </div>
-          <p style="font-size:0.83rem; color:#065f46; margin-top:4px;">Your verified badge is displayed next to @${currentUser.username} on all trades.</p>
-        `;
-      } else {
-        box.innerHTML = `
-          <div style="font-weight:700; color:#065f46;">🛡️ Verify Your Roblox Username</div>
-          <p style="font-size:0.83rem; color:#065f46; margin-top:4px;">1. Copy this code and paste it into your <strong>Roblox Profile About / Bio</strong>:</p>
-          <div class="code-pill">${currentUser.verify_code}</div>
-          <p style="font-size:0.83rem; color:#065f46; margin-bottom:8px;">2. Save your Roblox bio, then click the button below:</p>
-          <button class="btn btn-success btn-sm" onclick="verifyRobloxBio()">Check My Roblox Bio</button>
-          <div id="verifyStatus" style="font-size:0.82rem; font-weight:700; margin-top:6px;"></div>
-        `;
-      }
-    }
-
-    async function verifyRobloxBio() {
-      const statusEl = document.getElementById("verifyStatus");
-      statusEl.style.color = "var(--muted)";
-      statusEl.textContent = "Checking Roblox profile...";
-
-      try {
-        const searchUrl = `https://users.roblox.com/v1/usernames/users`;
-        const proxyRes = await fetch(`https://corsproxy.io/?${encodeURIComponent(searchUrl)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ usernames: [currentUser.username], excludeBannedUsers: true })
-        });
-        const searchData = await proxyRes.json();
-
-        if (!searchData.data || !searchData.data.length) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = `Could not find a Roblox user named "${currentUser.username}".`;
-          return;
-        }
-
-        const userId = searchData.data[0].id;
-        const detailUrl = `https://users.roblox.com/v1/users/${userId}`;
-        const detailRes = await fetch(`https://corsproxy.io/?${encodeURIComponent(detailUrl)}`);
-        const detailData = await detailRes.json();
-
-        if (detailData.description && detailData.description.includes(currentUser.verify_code)) {
-          await sbFetch(`profiles?id=eq.${currentUser.id}`, {
-            method: "PATCH",
-            body: JSON.stringify({ roblox_verified: true })
-          });
-          currentUser.roblox_verified = true;
-          localStorage.setItem("calico_user", JSON.stringify(currentUser));
-          updateNavbar();
-          renderVerifyBox();
-          loadTrades();
-        } else {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = `Code "${currentUser.verify_code}" not found in @${currentUser.username}'s Roblox bio yet. Make sure you saved your Roblox About section and try again!`;
-        }
-      } catch (e) {
-        statusEl.style.color = "#dc2626";
-        statusEl.textContent = "Could not reach Roblox right now. Try again in a few seconds!";
-      }
-    }
-
-    function switchTab(tabName, btn) {
+    async function switchProfileTab(tab, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + tabName).classList.add("active");
-    }
-
-    async function loadProfileData() {
-      const myTrades = await sbFetch(`trades?owner=ilike.${encodeURIComponent(currentUser.username)}&order=created_at.desc`);
-      const listPane = document.getElementById("tab-listings");
-      if (!myTrades || !myTrades.length) {
-        listPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">You haven't posted any trades yet.</p>`;
-      } else {
-        listPane.innerHTML = myTrades.map(t => `
-          <div class="list-item">
-            <div>
-              <strong>${t.offer_pet.name}</strong> ➔ <strong>${t.want_pet.name}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">Status: ${t.status} • W:${t.votes_w} F:${t.votes_f} L:${t.votes_l}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              ${t.status === 'active' ? `<button class="btn btn-success btn-sm" onclick="markTraded(${t.id})">Mark Traded</button>` : ""}
-              <button class="btn btn-danger btn-sm" onclick="deleteTrade(${t.id})">Delete</button>
-            </div>
-          </div>
-        `).join("");
+      if (btn) btn.classList.add("active");
+      const box = document.getElementById("profileContent");
+      box.innerHTML = `<p style="color:var(--muted);">Loading...</p>`;
+      if (tab === "listings") {
+        const mine = liveTrades.filter(t => t.owner === currentUser);
+        if (!mine.length) { box.innerHTML = `<p style="color:var(--muted);">You haven't posted any live trades yet.</p>`; return; }
+        box.innerHTML = mine.map(t => `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${t.offer_pet.name}</strong> ➔ <strong>${t.want_pet.name}</strong><div style="font-size:0.78rem;color:var(--muted);">W: ${t.votes_w} | F: ${t.votes_f} | L: ${t.votes_l}</div></div><button class="btn btn-outline btn-sm" onclick="deleteTrade(${t.id})">Delete</button></div>`).join("");
+      } else if (tab === "offers") {
+        const offers = await sbFetch(`offers?trade_owner=eq.${encodeURIComponent(currentUser)}&order=created_at.desc`).catch(() => []);
+        if (!offers.length) { box.innerHTML = `<p style="color:var(--muted);">No offers received yet.</p>`; return; }
+        box.innerHTML = offers.map(o => `<div class="list-item"><div><strong>@${o.sender}</strong> offered <strong>${o.offered_pet.name}</strong> (${o.status})</div><div style="margin-top:8px;display:flex;gap:6px;"><button class="btn btn-primary btn-sm" onclick="replyOffer('${o.sender}', ${o.id}, 'accepted')">Accept & Message</button><button class="btn btn-outline btn-sm" onclick="replyOffer('${o.sender}', ${o.id}, 'declined')">Decline</button></div></div>`).join("");
+      } else if (tab === "messages") {
+        const msgs = await sbFetch(`messages?or=(sender.eq.${encodeURIComponent(currentUser)},recipient.eq.${encodeURIComponent(currentUser)})&order=created_at.desc`).catch(() => []);
+        box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:12px;"><input type="text" id="msgTo" placeholder="@username" style="width:130px;padding:8px;border-radius:10px;border:1.5px solid var(--border);"><input type="text" id="msgBody" placeholder="Write a message (no links)..." style="flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--border);"><button class="btn btn-primary btn-sm" onclick="sendMessage()">Send</button></div>${msgs.length ? msgs.map(m => `<div class="list-item"><strong>@${m.sender}</strong> ➔ <strong>@${m.recipient}</strong>: ${m.body}</div>`).join("") : `<p style="color:var(--muted);">No messages yet.</p>`}`;
       }
-
-      const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&order=created_at.desc`);
-      const offerPane = document.getElementById("tab-offers");
-      if (!myOffers || !myOffers.length) {
-        offerPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No offers received yet.</p>`;
-      } else {
-        offerPane.innerHTML = myOffers.map(o => `
-          <div class="list-item">
-            <div>
-              <strong>@${o.sender}</strong> offered <strong>${o.offered_pet.name}</strong> (${(o.offered_pet.mods || []).join("") || "No Pot"})
-              <div style="font-size:0.78rem; color:var(--muted);">Status: ${o.status.toUpperCase()}</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="openMsgModal('${o.sender}')">Reply</button>
-              ${o.status === 'pending' ? `
-                <button class="btn btn-success btn-sm" onclick="respondOffer(${o.id}, 'accepted')">Accept</button>
-                <button class="btn btn-danger btn-sm" onclick="respondOffer(${o.id}, 'declined')">Decline</button>
-              ` : ""}
-            </div>
-          </div>
-        `).join("");
-      }
-
-      const u = encodeURIComponent(currentUser.username);
-      const msgs = await sbFetch(`messages?or=(sender.ilike.${u},recipient.ilike.${u})&order=created_at.desc`);
-      const msgPane = document.getElementById("tab-messages");
-      if (!msgs || !msgs.length) {
-        msgPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No messages yet.</p>`;
-      } else {
-        msgPane.innerHTML = msgs.map(m => {
-          const isIncoming = m.recipient.toLowerCase() === currentUser.username.toLowerCase();
-          const otherPerson = isIncoming ? m.sender : m.recipient;
-          return `
-            <div class="list-item">
-              <div style="flex:1;">
-                <div style="font-size:0.8rem; font-weight:700; color:var(--pink-dark);">
-                  ${isIncoming ? `From @${m.sender}` : `To @${m.recipient}`}
-                </div>
-                <div style="font-size:0.9rem; margin-top:2px;">${m.body}</div>
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="openMsgModal('${otherPerson}')">Reply</button>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    async function markTraded(id) {
-      await sbFetch(`trades?id=eq.${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "traded" })
-      });
-      loadProfileData();
-      loadTrades();
     }
 
     async function deleteTrade(id) {
       await sbFetch(`trades?id=eq.${id}`, { method: "DELETE" });
-      loadProfileData();
-      loadTrades();
+      await loadTrades();
+      switchProfileTab("listings", document.querySelector(".tab-btn"));
     }
 
-    async function respondOffer(id, status) {
-      await sbFetch(`offers?id=eq.${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      });
-      loadProfileData();
+    async function replyOffer(sender, offerId, status) {
+      await sbFetch(`offers?id=eq.${offerId}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      if (status === "accepted") {
+        switchProfileTab("messages", document.querySelectorAll(".tab-btn")[2]);
+        setTimeout(() => { document.getElementById("msgTo").value = sender; }, 100);
+      } else {
+        switchProfileTab("offers", document.querySelectorAll(".tab-btn")[1]);
+      }
     }
 
-    updateNavbar();
+    async function sendMessage() {
+      const to = document.getElementById("msgTo").value.replace("@", "").trim();
+      const body = document.getElementById("msgBody").value.trim();
+      if (!to || !body) return;
+      if (containsLink(body)) { alert("Links are blocked for safety!"); return; }
+      await sbFetch("messages", { method: "POST", body: JSON.stringify({ sender: currentUser, recipient: to, body }) });
+      switchProfileTab("messages", document.querySelectorAll(".tab-btn")[2]);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    updateNav();
     loadWikiPets();
     loadTrades();
   </script>
