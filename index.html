@@ -247,7 +247,7 @@
     </section>
 
     <section class="filter-panel">
-      <input type="text" id="searchInput" class="search-input" placeholder="Search active trades by pet name (e.g., Abyssinian Cat, Shadow Dragon, Cow)..." oninput="renderTrades()">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search active trades by pet name (e.g., Cow, Shadow Dragon, Reindeer)..." oninput="renderTrades()">
       <div class="pill-row" id="rarityFilters">
         <button class="pill active" onclick="setRarity('All', this)">All Rarities</button>
         <button class="pill" onclick="setRarity('Common', this)">Common</button>
@@ -302,7 +302,7 @@
       <h2>🐾 Post a New Trade</h2>
       <div class="field">
         <label>Pet You Are Trading * (Type to search)</label>
-        <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Abyssinian Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
+        <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Snow Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
         <div class="ac-list" id="offerAC"></div>
         <div class="check-row">
           <label><input type="checkbox" value="F" class="offer-mod"> Fly</label>
@@ -314,7 +314,7 @@
 
       <div class="field">
         <label>Pet You Are Looking For * (Type to search)</label>
-        <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Cow, Turtle)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
+        <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
         <div class="ac-list" id="wantAC"></div>
         <div class="check-row">
           <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
@@ -1119,6 +1119,16 @@
     updateNavbar();
     loadWikiPets();
     loadTrades();
+        document.addEventListener("change", e => {
+      if (e.target.matches('input[type="checkbox"]') && (e.target.value === "N" || e.target.value === "M") && e.target.checked) {
+        const group = e.target.closest(".check-row");
+        if (group) {
+          const other = e.target.value === "N" ? "M" : "N";
+          const otherBox = group.querySelector(`input[value="${other}"]`);
+          if (otherBox) otherBox.checked = false;
+        }
+      }
+    });
   </script>
 </body>
 </html>
