@@ -472,38 +472,10 @@
     let activeOfferTrade = null;
     let activeMsgRecipient = null;
 
-           const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_thumbs_v1") || "{}");
-
     function getPetIconUrl(petName) {
-      if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
-      fetchPetThumb(petName);
-      return FALLBACK_SVG;
+      const clean = petName.trim().replace(/ /g, "_");
+      return `https://adoptme.fandom.com/wiki/Special:FilePath/${encodeURIComponent(clean)}.png?width=96`;
     }
-
-    function fetchPetThumb(petName) {
-      if (PET_THUMB_CACHE[petName] !== undefined) return;
-      PET_THUMB_CACHE[petName] = FALLBACK_SVG;
-      const cb = "thumbCb_" + Math.random().toString(36).slice(2);
-      window[cb] = function(data) {
-        delete window[cb];
-        const pages = data && data.query && data.query.pages;
-        if (!pages) return;
-        const firstPage = Object.values(pages)[0];
-        if (firstPage && firstPage.thumbnail && firstPage.thumbnail.source) {
-          PET_THUMB_CACHE[petName] = firstPage.thumbnail.source;
-          localStorage.setItem("calico_thumbs_v1", JSON.stringify(PET_THUMB_CACHE));
-          document.querySelectorAll(`img[data-pet="${petName.replace(/"/g, '&quot;')}"]`).forEach(img => {
-            img.src = firstPage.thumbnail.source;
-          });
-        }
-      };
-      const s = document.createElement("script");
-      const domain = "adoptme" + ".fandom.com";
-      s.src = "https://" + domain + "/api.php?action=query&prop=pageimages&pithumbsize=96&titles=" + encodeURIComponent(petName) + "&format=json&callback=" + cb;
-      document.body.appendChild(s);
-    }
-
-
 
     const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
 
@@ -560,7 +532,7 @@
       list.innerHTML = matches.map(p => `
         <div class="ac-item" onclick="selectPetAC('${prefix}', '${p.name.replace(/'/g, "\\'")}')">
           <div class="ac-left">
-            <img data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+            <img src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
             <span>${p.name}</span>
           </div>
           <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">${p.rarity}</span>
@@ -750,13 +722,13 @@
             <div class="trade-boxes">
               <div class="side-box">
                 <div class="side-label">Trading</div>
-               <img class="pet-thumb" data-pet="${t.offer_pet.name}" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+                <img class="pet-thumb" src="${getPetIconUrl(t.offer_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
                 <div class="pet-name">${t.offer_pet.name}</div>
                 <div class="badges">${renderBadges(t.offer_pet)}</div>
               </div>
               <div class="side-box">
                 <div class="side-label">Looking For</div>
-                <img class="pet-thumb" data-pet="${t.want_pet.name}" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
+                <img class="pet-thumb" src="${getPetIconUrl(t.want_pet.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
                 <div class="pet-name">${t.want_pet.name}</div>
                 <div class="badges">${renderBadges(t.want_pet)}</div>
               </div>
