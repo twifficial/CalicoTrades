@@ -408,6 +408,19 @@
   <script>
     const SB_URL = "https://hcorbomxtkgsfrqcenkx.supabase.co";
     const SB_KEY = "sb_publishable_Qy0RWekUtOvN0Ho5tUes7A_7UahSEol";
+        window.searchSide = "all";
+    function setSideBtn(btn) {
+      ["sideAll", "sideListed", "sideLooking"].forEach(id => document.getElementById(id).classList.remove("active"));
+      btn.classList.add("active");
+      renderTrades();
+    }
+
+    const SAMPLE_TRADES = [
+      { id: "sample-1", isSample: true, owner: "MochiKitten", offer_pet: { name: "Abyssinian Cat", rarity: "Rare", mods: ["N", "R"] }, want_pet: { name: "Strawberry Shortcake Bat Dragon", rarity: "Legendary", mods: ["R"] }, note: "Aging it up to luminous! Can add a Ride Potion.", votes_w: 5, votes_f: 9, votes_l: 1 },
+      { id: "sample-2", isSample: true, owner: "PurrfectPaws", offer_pet: { name: "Blue Cat", rarity: "Uncommon", mods: ["M", "F", "R"] }, want_pet: { name: "Cow", rarity: "Rare", mods: ["N", "R"] }, note: "Super cute mega! Looking for fair offers.", votes_w: 7, votes_f: 4, votes_l: 0 },
+      { id: "sample-3", isSample: true, owner: "CalicoQueens", offer_pet: { name: "Turtle", rarity: "Legendary", mods: ["F", "R"] }, want_pet: { name: "Alley Cat", rarity: "Ultra-Rare", mods: ["M", "R"] }, note: "Obsessed with Alley Cats rn <3", votes_w: 3, votes_f: 6, votes_l: 2 }
+    ];
+
 
     // Direct Supabase REST helper (works cleanly with sb_publishable_ keys)
     async function sbFetch(path, options = {}) {
