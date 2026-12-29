@@ -510,15 +510,20 @@
 
     const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
 
-    function loadWikiPets() {
+        function loadWikiPets() {
+      // Show built-in pets right away so the badge never gets stuck
+      document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets ready`;
+
       const cached = localStorage.getItem("calico_wiki_pets_v2");
       if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Date.now() - parsed.ts < 86400000 && parsed.pets.length > 200) {
-          ALL_PETS = parsed.pets;
-          document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
-          return;
-        }
+        try {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.ts < 86400000 && parsed.pets.length > 200) {
+            ALL_PETS = parsed.pets;
+            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
+            return;
+          }
+        } catch (e) {}
       }
 
       const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
@@ -527,7 +532,7 @@
       let completed = 0;
 
       rarities.forEach(rarity => {
-        const cbName = "wikiCb_" + rarity.replace("-", "");
+        const cbName = "wikiCb_" + rarity.replace(/[^a-zA-Z]/g, "");
         window[cbName] = function(data) {
           if (data && data.query && data.query.categorymembers) {
             data.query.categorymembers.forEach(item => {
@@ -537,14 +542,14 @@
             });
           }
           completed++;
-          if (completed === rarities.length) {
+          if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
             ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
             localStorage.setItem("calico_wiki_pets_v2", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
             document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
           }
         };
         const script = document.createElement("script");
-        script.src = `https://adoptme.fandom.com/api.php?action=query&list=categorymembers&cmtitle=Category:${rarity}_Pets&cmlimit=500&format=json&callback=${cbName}`;
+        script.src = "https://fandom.com:" + encodeURIComponent(rarity + "_Pets") + "&cmlimit=500&format=json&callback=" + cbName;
         document.body.appendChild(script);
       });
     }
