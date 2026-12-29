@@ -345,7 +345,7 @@
           <span class="hero-badge" id="dbStatusBadge">🟡 Connecting to database...</span>
         </div>
         <h1>Find a purr-fect trade for your pets</h1>
-        <p>Search 800+ Adopt Me! pets, verify your Roblox profile, send live offers, and vote Win / Fair / Lose with the community.</p>
+        <p>Trade with real players, send live offers, and vote Win / Fair / Lose with the community.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
           <a href="https://discord.gg/GQejZqakrq" target="_blank" rel="noopener noreferrer" class="btn btn-outline">💬 Join Our Discord</a>
@@ -409,7 +409,7 @@
     <div class="modal" style="max-width: 560px; max-height: 90vh; overflow-y: auto;">
       <h2>🐾 Post a New Trade</h2>
       <div class="field">
-        <label>Pets You Are Trading * (Up to 18 slots)</label>
+        <label>Pets You Are Trading * </label>
         <input type="text" id="offerSearch" placeholder="Type pet name (e.g., Snow Cat)..." autocomplete="off" oninput="filterPetAC('offer')" onfocus="filterPetAC('offer')">
         <div class="ac-list" id="offerAC"></div>
         <div class="slot-header">
@@ -431,7 +431,7 @@
       </div>
 
       <div class="field">
-        <label>Pets You Are Looking For * (Up to 18 slots)</label>
+        <label>Pets You Are Looking For * </label>
         <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
         <div class="ac-list" id="wantAC"></div>
         <div class="slot-header">
