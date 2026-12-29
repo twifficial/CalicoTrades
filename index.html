@@ -472,10 +472,12 @@
     let activeOfferTrade = null;
     let activeMsgRecipient = null;
 
-    function getPetIconUrl(petName) {
+       function getPetIconUrl(petName) {
       const clean = petName.trim().replace(/ /g, "_");
-      return `https://adoptme.fandom.com/wiki/Special:FilePath/${encodeURIComponent(clean)}.png?width=96`;
+      const wikiUrl = `adoptme.fandom.com/wiki/Special:FilePath/${encodeURIComponent(clean)}.png`;
+      return `https://wsrv.nl{encodeURIComponent(wikiUrl)}&w=96&h=96&fit=contain&output=png`;
     }
+
 
     const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
 
