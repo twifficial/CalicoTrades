@@ -304,6 +304,63 @@
       line-height: 1 !important;
       box-shadow: 0 1px 2px rgba(0,0,0,0.15);
     }
+        /* Sleek Filter Bar & Dropdown */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      position: relative;
+    }
+    .filter-dropdown-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .filter-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 220px;
+      background: #fff;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 10px 25px rgba(236, 72, 153, 0.14);
+      z-index: 60;
+    }
+    .filter-menu.open {
+      display: block;
+    }
+    .filter-menu-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .filter-option:hover {
+      background: #fff1f5;
+    }
+    .filter-option input {
+      accent-color: #ec4899;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -356,19 +413,36 @@
 
     <section class="filter-panel">
       <input type="text" id="searchInput" class="search-input" placeholder="Search active trades by pet name (e.g., Cow, Shadow Dragon, Reindeer)..." oninput="renderTrades()">
-      <div class="pill-row" id="rarityFilters">
-        <button class="pill active" onclick="setRarity('All', this)">All Rarities</button>
-        <button class="pill" onclick="setRarity('Common', this)">Common</button>
-        <button class="pill" onclick="setRarity('Uncommon', this)">Uncommon</button>
-        <button class="pill" onclick="setRarity('Rare', this)">Rare</button>
-        <button class="pill" onclick="setRarity('Ultra-Rare', this)">Ultra-Rare</button>
-        <button class="pill" onclick="setRarity('Legendary', this)">Legendary</button>
-      </div>
-      <div class="pill-row" id="modFilters">
-        <button class="pill" data-mod="F" onclick="toggleMod('F', this)">Fly (F)</button>
-        <button class="pill" data-mod="R" onclick="toggleMod('R', this)">Ride (R)</button>
-        <button class="pill" data-mod="N" onclick="toggleMod('N', this)">Neon (N)</button>
-        <button class="pill" data-mod="M" onclick="toggleMod('M', this)">Mega (M)</button>
+            <div class="filter-bar">
+        <div class="filter-dropdown-wrap" id="filterDropdownWrap">
+          <button type="button" class="pill" id="filterToggleBtn" onclick="toggleFilterMenu(event)">
+            ⚙️ Filter <span id="filterActiveCount"></span> ▾
+          </button>
+          <div class="filter-menu" id="filterMenu">
+            <div class="filter-menu-title">Potions & Variants</div>
+            <label class="filter-option">
+              <input type="checkbox" value="N" onchange="toggleFilterProp('N', this)"> Neon (N)
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="M" onchange="toggleFilterProp('M', this)"> Mega (M)
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="F" onchange="toggleFilterProp('F', this)"> Fly (F)
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="R" onchange="toggleFilterProp('R', this)"> Ride (R)
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="NP" onchange="toggleFilterProp('NP', this)"> No Potion (No F/R)
+            </label>
+            <div style="border-top:1px solid #fce7f3; margin-top:8px; padding-top:8px; text-align:right;">
+              <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="clearFilters()">Clear Filters</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="pill" id="sideWantBtn" onclick="toggleSideFilter('want', this)">Looking For</button>
+        <button type="button" class="pill" id="sideOfferBtn" onclick="toggleSideFilter('offer', this)">Offering</button>
       </div>
     </section>
 
@@ -605,8 +679,8 @@
     let userVotes = JSON.parse(localStorage.getItem("calico_votes")) || {};
     let verifiedUsersMap = {};
     let allTrades = [];
-    let selectedRarity = "All";
-    let selectedMods = [];
+    let selectedProps = []; // "N", "M", "F", "R", "NP"
+    let selectedSide = "all"; // "all", "want", or "offer"
     let activeOfferTrade = null;
     let activeMsgRecipient = null;
         let slotLists = { offer: [], want: [], makeOffer: [] };
@@ -624,7 +698,7 @@
       err.style.display = "none";
 
       if (slotLists[prefix].length >= 18) {
-        err.textContent = "You reached the maximum of 18 Adopt Me! trade slots!";
+        err.textContent = "You reached the maximum of 18 trade slots!";
         err.style.display = "block";
         return;
       }
@@ -926,25 +1000,69 @@
       }
     }
 
-    function setRarity(r, btn) {
-      selectedRarity = r;
-      document.querySelectorAll("#rarityFilters .pill").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
+        function toggleFilterMenu(e) {
+      e.stopPropagation();
+      document.getElementById("filterMenu").classList.toggle("open");
+    }
+
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#filterDropdownWrap")) {
+        const menu = document.getElementById("filterMenu");
+        if (menu) menu.classList.remove("open");
+      }
+    });
+
+    function toggleFilterProp(prop, checkbox) {
+      if (checkbox.checked) {
+        if (!selectedProps.includes(prop)) selectedProps.push(prop);
+      } else {
+        selectedProps = selectedProps.filter(x => x !== prop);
+      }
+      updateFilterBadge();
       renderTrades();
     }
 
-    function toggleMod(m, btn) {
-      if (selectedMods.includes(m)) {
-        selectedMods = selectedMods.filter(x => x !== m);
+    function toggleSideFilter(side, btn) {
+      if (selectedSide === side) {
+        selectedSide = "all";
         btn.classList.remove("active");
       } else {
-        selectedMods.push(m);
+        selectedSide = side;
+        document.getElementById("sideWantBtn").classList.remove("active");
+        document.getElementById("sideOfferBtn").classList.remove("active");
         btn.classList.add("active");
       }
       renderTrades();
     }
 
-        function renderBadges(pet) {
+    function clearFilters() {
+      selectedProps = [];
+      document.querySelectorAll("#filterMenu input[type='checkbox']").forEach(cb => cb.checked = false);
+      updateFilterBadge();
+      renderTrades();
+    }
+
+    function updateFilterBadge() {
+      const btn = document.getElementById("filterToggleBtn");
+      const badge = document.getElementById("filterActiveCount");
+      if (selectedProps.length > 0) {
+        btn.classList.add("active");
+        badge.textContent = `(${selectedProps.length})`;
+      } else {
+        btn.classList.remove("active");
+        badge.textContent = "";
+      }
+    }
+
+    function petMatchesProps(pet, props) {
+      const mods = pet.mods || [];
+      return props.every(p => {
+        if (p === "NP") return !mods.includes("F") && !mods.includes("R");
+        return mods.includes(p);
+      });
+    }
+
+    function renderBadges(pet) {
       let html = `<span class="badge b-rarity">${pet.rarity}</span>`;
       const order = { M: 1, N: 2, F: 3, R: 4 };
       const sorted = [...(pet.mods || [])].sort((a, b) => (order[a] || 9) - (order[b] || 9));
@@ -954,24 +1072,27 @@
       return html;
     }
 
-        function renderTrades() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
+    function renderTrades() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const grid = document.getElementById("tradesGrid");
 
       const filtered = allTrades.filter(t => {
         const offerList = normalizePetList(t.offer_pet);
         const wantList = normalizePetList(t.want_pet);
-        const allSidePets = [...offerList, ...wantList];
 
-        const matchSearch = allSidePets.some(p => p.name.toLowerCase().includes(q));
-        const matchRarity = selectedRarity === "All" || allSidePets.some(p => p.rarity === selectedRarity);
-        const combinedMods = allSidePets.flatMap(p => p.mods || []);
-        const matchMods = selectedMods.every(m => combinedMods.includes(m));
-        return matchSearch && matchRarity && matchMods;
+        let targetPets = [...offerList, ...wantList];
+        if (selectedSide === "offer") targetPets = offerList;
+        if (selectedSide === "want") targetPets = wantList;
+
+        return targetPets.some(p => {
+          const nameOk = !q || p.name.toLowerCase().includes(q);
+          const propsOk = !selectedProps.length || petMatchesProps(p, selectedProps);
+          return nameOk && propsOk;
+        });
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:40px;">No active trades match your search yet — click <strong>+ Post a Trade</strong> to add the first one! 🐾</p>`;
+        grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:40px;">No active trades match your filters yet — try clearing filters or click <strong>+ Post a Trade</strong>! 🐾</p>`;
         return;
       }
 
