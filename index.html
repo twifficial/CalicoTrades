@@ -1897,8 +1897,10 @@
       } catch (e) {}
     }
 
-    async function openInboxModal() {
+     async function openInboxModal() {
       if (!currentUser) { openAuthModal(); return; }
+      const badge = document.getElementById("navInboxBadge");
+      if (badge) badge.style.display = "none";
       document.getElementById("inboxModal").classList.add("open");
       await loadNavbarInbox();
     }
@@ -1908,7 +1910,7 @@
       box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Loading incoming offers...</p>`;
 
       try {
-        const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=neq.pending_deal&order=created_at.desc`);
+         const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=eq.pending&order=created_at.desc`);
         if (!myOffers || !myOffers.length) {
           box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; text-align:center; padding:24px;">Your inbox is empty — when someone sends an offer or counter-offer, it will show up here! 🐾</p>`;
           return;
