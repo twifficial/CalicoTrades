@@ -726,6 +726,28 @@
       </div>
     </div>
   </div>
+    <!-- Custom Cute Alert Pop-up (Replaces browser alerts) -->
+  <div class="modal-bg" id="cuteAlertModal" style="z-index: 10000;">
+    <div class="modal" style="max-width: 380px; text-align: center;">
+      <div id="cuteAlertEmoji" style="font-size: 2rem; margin-bottom: 6px;">🐾</div>
+      <h2 id="cuteAlertTitle" style="margin-bottom: 8px;">Notice</h2>
+      <p id="cuteAlertText" style="font-size: 0.92rem; color: var(--muted); margin-bottom: 18px;"></p>
+      <button type="button" class="btn btn-primary" style="min-width: 110px;" onclick="closeModal('cuteAlertModal')">Got it!</button>
+    </div>
+  </div>
+
+  <!-- Navbar Inbox Modal -->
+  <div class="modal-bg" id="inboxModal" style="z-index: 9500;">
+    <div class="modal" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">📥 My Inbox</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('inboxModal')">✕</button>
+      </div>
+      <div id="navbarInboxList">
+        <p style="color:var(--muted); font-size:0.9rem;">Loading your inbox...</p>
+      </div>
+    </div>
+  </div>
   
   <script>
     const SB_URL = "https://hcorbomxtkgsfrqcenkx.supabase.co";
@@ -1003,7 +1025,7 @@
       }
     });
 
-    function updateNavbar() {
+        function updateNavbar() {
       const nav = document.getElementById("navActions");
       if (currentUser) {
         const vBadge = currentUser.roblox_verified ? `<span class="verified-badge">✓ Verified</span>` : "";
@@ -1012,8 +1034,12 @@
             <svg class="cat-avatar" style="width:22px;height:22px;"><use href="#calico-cat-icon"/></svg>
             @${currentUser.username} ${vBadge}
           </button>
+          <button class="btn btn-outline" onclick="openInboxModal()">
+            📥 Inbox <span id="navInboxBadge" style="display:none; background:#ec4899; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 6px; border-radius:999px; margin-left:4px;">0</span>
+          </button>
           <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
         `;
+        refreshInboxBadge();
       } else {
         nav.innerHTML = `
           <button class="btn btn-outline" onclick="openAuthModal()">Sign In / Sign Up</button>
@@ -1847,6 +1873,112 @@
         }
       } catch (e) {
         alert("Error updating trade status: " + e.message);
+      }
+    }
+        function showCuteAlert(message, title = "CalicoTrades", emoji = "🐾") {
+      document.getElementById("cuteAlertTitle").textContent = title;
+      document.getElementById("cuteAlertEmoji").textContent = emoji;
+      document.getElementById("cuteAlertText").textContent = message;
+      document.getElementById("cuteAlertModal").classList.add("open");
+    }
+
+    async function refreshInboxBadge() {
+      if (!currentUser) return;
+      try {
+        const rows = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=eq.pending&select=id`);
+        const badge = document.getElementById("navInboxBadge");
+        if (!badge) return;
+        if (rows && rows.length > 0) {
+          badge.textContent = rows.length;
+          badge.style.display = "inline-block";
+        } else {
+          badge.style.display = "none";
+        }
+      } catch (e) {}
+    }
+
+    async function openInboxModal() {
+      if (!currentUser) { openAuthModal(); return; }
+      document.getElementById("inboxModal").classList.add("open");
+      await loadNavbarInbox();
+    }
+
+    async function loadNavbarInbox() {
+      const box = document.getElementById("navbarInboxList");
+      box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Loading incoming offers...</p>`;
+
+      try {
+        const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=neq.pending_deal&order=created_at.desc`);
+        if (!myOffers || !myOffers.length) {
+          box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; text-align:center; padding:24px;">Your inbox is empty — when someone sends an offer or counter-offer, it will show up here! 🐾</p>`;
+          return;
+        }
+
+        box.innerHTML = myOffers.map(o => {
+          const raw = o.offered_pet;
+          const pets = (raw && !Array.isArray(raw) && Array.isArray(raw.pets)) ? raw.pets : normalizePetList(raw);
+          const noteMsg = (raw && !Array.isArray(raw) && raw.message) ? raw.message : "";
+          const safeSender = o.sender.replace(/'/g, "\\'");
+
+          return `
+            <div class="list-item" style="flex-direction:column; align-items:stretch; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.88rem; font-weight:800; color:var(--pink-dark);">
+                  🎁 Offer from @${o.sender}
+                </span>
+                <span style="font-size:0.72rem; font-weight:800; background:#fce7f3; color:#be185d; padding:2px 8px; border-radius:999px;">
+                  ${o.status.toUpperCase()}
+                </span>
+              </div>
+
+              <div class="side-box" style="padding:10px;">
+                <div class="side-label">OFFERED PETS (${pets.length})</div>
+                ${renderSidePets(pets)}
+              </div>
+
+              ${noteMsg ? `<div class="note">💬 "${noteMsg}"</div>` : ""}
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;">
+                ${o.status === 'pending' ? `
+                  <button class="btn btn-success btn-sm" onclick="acceptInboxOffer(${o.id}, ${o.trade_id || 'null'}, '${safeSender}')">✓ Accept</button>
+                  <button class="btn btn-danger btn-sm" onclick="declineInboxOffer(${o.id})">✕ Decline</button>
+                  <button class="btn btn-primary btn-sm" onclick="closeModal('inboxModal'); openOfferModal(${o.trade_id})">🔄 Counter</button>
+                ` : ""}
+                <button class="btn btn-outline btn-sm" onclick="openMsgModal('${safeSender}')">💬 Message</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<p style="color:#dc2626; font-size:0.85rem;">Error loading inbox: ${e.message}</p>`;
+      }
+    }
+
+    async function acceptInboxOffer(offerId, tradeId, senderUsername) {
+      try {
+        await sbFetch(`offers?id=eq.${offerId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "pending_deal" })
+        });
+        closeModal("inboxModal");
+        refreshInboxBadge();
+        openAcceptedModal(offerId, tradeId, senderUsername);
+      } catch (e) {
+        showCuteAlert("Error accepting offer: " + e.message, "Oops!", "⚠️");
+      }
+    }
+
+    async function declineInboxOffer(offerId) {
+      try {
+        await sbFetch(`offers?id=eq.${offerId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "declined" })
+        });
+        refreshInboxBadge();
+        loadNavbarInbox();
+        showCuteAlert("Offer declined.", "Updated", "🐾");
+      } catch (e) {
+        showCuteAlert("Error declining offer: " + e.message, "Oops!", "⚠️");
       }
     }
 
