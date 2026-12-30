@@ -1927,6 +1927,7 @@
           pets = pets.filter(p => p && p.name);
           const noteMsg = (raw && !Array.isArray(raw) && raw.message) ? raw.message : "";
           const safeSender = o.sender.replace(/'/g, "\\'");
+                    if (!pets.length) return "";
 
           return `
             <div class="list-item" style="flex-direction:column; align-items:stretch; gap:10px;">
