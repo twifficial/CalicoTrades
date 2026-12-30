@@ -1663,10 +1663,11 @@
               <div style="font-size:0.78rem; color:var(--muted);">Status: ${t.status} • W:${t.votes_w} F:${t.votes_f} L:${t.votes_l}</div>
             </div>
             <div style="display:flex; gap:6px;">
-              ${t.status === 'active' ? `<button class="btn btn-success btn-sm" onclick="markTraded(${t.id})">Mark Traded</button>` : ""}
+              ${t.status === 'active' ? `<button class="btn btn-success btn-sm" onclick="markTraded(${t.id})">✓ Mark Traded</button>` : ""}
+              ${t.status !== 'active' ? `<button class="btn btn-primary btn-sm" onclick="relistTrade(${t.id})">🔄 Re-list</button>` : ""}
               <button class="btn btn-danger btn-sm" onclick="deleteTrade(${t.id})">Delete</button>
             </div>
-          </div>
+            </div>
         `).join("");
       }
 
@@ -1772,6 +1773,19 @@
       loadProfileData();
       loadTrades();
     }
+        async function relistTrade(id) {
+      try {
+        await sbFetch(`trades?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "active" })
+        });
+        loadProfileData();
+        loadTrades();
+        showCuteAlert("Your trade is back on the live market!", "Re-listed!", "🔄");
+      } catch (e) {
+        showCuteAlert("Error re-listing trade: " + e.message, "Oops!", "⚠️");
+      }
+    }
 
     async function respondOffer(id, status) {
       await sbFetch(`offers?id=eq.${id}`, {
@@ -1783,13 +1797,23 @@
             let activeAcceptedDeal = null;
     let pendingOutcomeType = null;
 
-    async function acceptListingDirectly(tradeId, traderUsername) {
+        async function acceptListingDirectly(tradeId, traderUsername) {
       if (!currentUser) { openAuthModal(); return; }
       const trade = allTrades.find(t => t.id === tradeId);
-      if (!trade) return;
+      if (!trade) {
+        showCuteAlert("Trade already accepted.", "Unavailable", "🐾");
+        loadTrades();
+        return;
+      }
 
       try {
-        // Save pending deal so it shows in BOTH users' Pending tab
+        // 1. Hide trade from the public market immediately so it can't be accepted twice
+        await sbFetch(`trades?id=eq.${trade.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "pending" })
+        });
+
+        // 2. Save pending deal so it shows in BOTH users' Pending tab
         const created = await sbFetch("offers", {
           method: "POST",
           headers: { "Prefer": "return=representation" },
@@ -1806,10 +1830,11 @@
           })
         });
 
+        loadTrades();
         const offerId = created && created[0] ? created[0].id : null;
         openAcceptedModal(offerId, trade.id, traderUsername);
       } catch (e) {
-        alert("Error accepting trade: " + e.message);
+        showCuteAlert("Error accepting trade: " + e.message, "Oops!", "⚠️");
       }
     }
 
@@ -1854,9 +1879,15 @@
               body: JSON.stringify({ status: "traded" })
             });
           }
-        } else {
+                } else {
           if (offerId) {
             await sbFetch(`offers?id=eq.${offerId}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "failed" })
+            });
+          }
+          if (tradeId) {
+            await sbFetch(`trades?id=eq.${tradeId}`, {
               method: "PATCH",
               body: JSON.stringify({ status: "failed" })
             });
