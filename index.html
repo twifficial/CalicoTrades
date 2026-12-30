@@ -404,6 +404,63 @@
       margin-bottom: 2px;
       font-weight: 700;
     }
+        /* Dark Mode Theme */
+    body.dark-mode {
+      --bg: #13111c;
+      --card: #1e1b2e;
+      --text: #f3f4f6;
+      --muted: #a1a1aa;
+      --border: #312c47;
+      background: #13111c !important;
+      color: #f3f4f6 !important;
+    }
+    body.dark-mode header,
+    body.dark-mode .navbar,
+    body.dark-mode .hero,
+    body.dark-mode .search-box,
+    body.dark-mode .trade-card,
+    body.dark-mode .modal,
+    body.dark-mode .filter-menu,
+    body.dark-mode .ac-list {
+      background: #1e1b2e !important;
+      color: #f3f4f6 !important;
+      border-color: #312c47 !important;
+    }
+    body.dark-mode .side-box,
+    body.dark-mode .slot-grid,
+    body.dark-mode .list-item,
+    body.dark-mode .chat-box,
+    body.dark-mode .mini-pet-cell,
+    body.dark-mode .slot-chip,
+    body.dark-mode .note,
+    body.dark-mode .settings-card {
+      background: #27233a !important;
+      color: #f3f4f6 !important;
+      border-color: #3b3556 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea {
+      background: #161324 !important;
+      color: #f3f4f6 !important;
+      border-color: #3b3556 !important;
+    }
+    body.dark-mode .pill,
+    body.dark-mode .wfl-btn,
+    body.dark-mode .btn-outline {
+      background: #27233a !important;
+      color: #f9a8d4 !important;
+      border-color: #4c1d45 !important;
+    }
+    body.dark-mode .pill.active,
+    body.dark-mode .wfl-btn.voted {
+      background: #ec4899 !important;
+      color: #fff !important;
+    }
+    body.dark-mode .chat-theirs {
+      background: #1e1b2e !important;
+      color: #f3f4f6 !important;
+      border-color: #3b3556 !important;
+    }
   </style>
 </head>
 <body>
@@ -748,6 +805,61 @@
       </div>
     </div>
   </div>
+
+    <!-- Settings Modal (Account Info & Appearance) -->
+  <div class="modal-bg" id="settingsModal" style="z-index: 9600;">
+    <div class="modal" style="max-width: 480px; max-height: 90vh; overflow-y: auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0;">⚙️ Settings</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <!-- Appearance Section -->
+      <div class="settings-card" style="background:#fff5f8; border:1.5px solid #fbcfe8; border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--pink-dark); margin-bottom:8px;">
+          🎨 Appearance
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:800; font-size:0.92rem;">Dark Mode</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Switch between pastel light and dark theme</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="darkModeToggleBtn" onclick="toggleDarkMode()">🌙 Turn On</button>
+        </div>
+      </div>
+
+      <!-- Account Info Section (Only shown when signed in) -->
+      <div id="settingsAccountSection">
+        <div class="settings-card" style="background:#fff5f8; border:1.5px solid #fbcfe8; border-radius:14px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--pink-dark); margin-bottom:10px;">
+            👤 Account Info
+          </div>
+
+          <div class="field" style="margin-bottom:12px;">
+            <label>Roblox / Site Username</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="settingsUsernameInput" placeholder="Enter new username">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveSettingsUsername()">Save</button>
+            </div>
+            <div id="settingsUserMsg" style="font-size:0.78rem; font-weight:700; margin-top:5px;"></div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>Change Password</label>
+            <div style="display:flex; gap:8px;">
+              <input type="password" id="settingsPasswordInput" placeholder="Enter new password">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveSettingsPassword()">Update</button>
+            </div>
+            <div id="settingsPassMsg" style="font-size:0.78rem; font-weight:700; margin-top:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('settingsModal')">Done</button>
+      </div>
+    </div>
+  </div>
   
   <script>
     const SB_URL = "https://hcorbomxtkgsfrqcenkx.supabase.co";
@@ -1025,7 +1137,7 @@
       }
     });
 
-        function updateNavbar() {
+            function updateNavbar() {
       const nav = document.getElementById("navActions");
       if (currentUser) {
         const vBadge = currentUser.roblox_verified ? `<span class="verified-badge">✓ Verified</span>` : "";
@@ -1037,13 +1149,13 @@
           <button class="btn btn-outline" onclick="openInboxModal()">
             📥 Inbox <span id="navInboxBadge" style="display:none; background:#ec4899; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 6px; border-radius:999px; margin-left:4px;">0</span>
           </button>
-          <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
+          <button class="btn btn-outline" onclick="openSettingsModal()" title="Settings" style="padding: 8px 12px; font-size: 1.05rem;">⚙️</button>
         `;
         refreshInboxBadge();
       } else {
         nav.innerHTML = `
           <button class="btn btn-outline" onclick="openAuthModal()">Sign In / Sign Up</button>
-          <button class="btn btn-primary" onclick="handlePostClick()">+ Post a Trade</button>
+          <button class="btn btn-outline" onclick="openSettingsModal()" title="Settings" style="padding: 8px 12px; font-size: 1.05rem;">⚙️</button>
         `;
       }
     }
@@ -2023,6 +2135,102 @@
         showCuteAlert("Error declining offer: " + e.message, "Oops!", "⚠️");
       }
     }
+        function applySavedTheme() {
+      const isDark = localStorage.getItem("calico_dark_mode") === "true";
+      document.body.classList.toggle("dark-mode", isDark);
+      const btn = document.getElementById("darkModeToggleBtn");
+      if (btn) btn.textContent = isDark ? "☀️ Turn Off" : "🌙 Turn On";
+    }
+
+    function toggleDarkMode() {
+      const nextDark = !document.body.classList.contains("dark-mode");
+      localStorage.setItem("calico_dark_mode", String(nextDark));
+      applySavedTheme();
+    }
+
+    function openSettingsModal() {
+      applySavedTheme();
+      const acctBox = document.getElementById("settingsAccountSection");
+      if (currentUser) {
+        acctBox.style.display = "block";
+        document.getElementById("settingsUsernameInput").value = currentUser.username;
+        document.getElementById("settingsPasswordInput").value = "";
+        document.getElementById("settingsUserMsg").textContent = "";
+        document.getElementById("settingsPassMsg").textContent = "";
+      } else {
+        acctBox.style.display = "none";
+      }
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    async function saveSettingsUsername() {
+      if (!currentUser) return;
+      const newName = document.getElementById("settingsUsernameInput").value.trim();
+      const msgEl = document.getElementById("settingsUserMsg");
+      if (!newName || containsLink(newName)) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "Please enter a valid username.";
+        return;
+      }
+      if (newName === currentUser.username) return;
+
+      try {
+        const dupes = await sbFetch(`profiles?username=ilike.${encodeURIComponent(newName)}&select=id`);
+        if (dupes && dupes.length && dupes[0].id !== currentUser.id) {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "That username is already taken!";
+          return;
+        }
+        const oldName = currentUser.username;
+        await sbFetch(`profiles?id=eq.${currentUser.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ username: newName, roblox_verified: false })
+        });
+        await sbFetch(`trades?owner=ilike.${encodeURIComponent(oldName)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ owner: newName })
+        });
+
+        currentUser.username = newName;
+        currentUser.roblox_verified = false;
+        localStorage.setItem("calico_user", JSON.stringify(currentUser));
+        updateNavbar();
+        loadTrades();
+        msgEl.style.color = "#059669";
+        msgEl.textContent = "✅ Username updated!";
+      } catch (e) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "Error: " + e.message;
+      }
+    }
+
+    async function saveSettingsPassword() {
+      if (!currentUser) return;
+      const newPass = document.getElementById("settingsPasswordInput").value;
+      const msgEl = document.getElementById("settingsPassMsg");
+      if (!newPass || newPass.length < 4) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "Password must be at least 4 characters.";
+        return;
+      }
+      try {
+        const pwHash = await hashPass(newPass);
+        await sbFetch(`profiles?id=eq.${currentUser.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ password_hash: pwHash })
+        });
+        currentUser.password_hash = pwHash;
+        localStorage.setItem("calico_user", JSON.stringify(currentUser));
+        document.getElementById("settingsPasswordInput").value = "";
+        msgEl.style.color = "#059669";
+        msgEl.textContent = "✅ Password updated!";
+      } catch (e) {
+        msgEl.style.color = "#dc2626";
+        msgEl.textContent = "Error: " + e.message;
+      }
+    }
+
+    applySavedTheme();
 
     updateNavbar();
     loadWikiPets();
