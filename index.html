@@ -1127,7 +1127,7 @@
         }
 
         const data = await sbFetch("trades?status=eq.active&order=created_at.desc");
-        document.getElementById("dbStatusBadge").textContent = "🟢 Live Database Connected";
+        document.getElementById("dbStatusBadge").textContent = "🟢 Real Time Trades";
         allTrades = data || [];
         renderTrades();
       } catch (e) {
