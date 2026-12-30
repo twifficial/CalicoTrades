@@ -702,7 +702,7 @@
       </div>
 
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
-        Once you finish (or cancel) the trade in Roblox, update the status below:
+        Once you complete the trade in Roblox, update the status below:
       </p>
 
       <div style="display:flex; gap:10px; justify-content:center;">
@@ -1912,7 +1912,7 @@
       try {
          const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=eq.pending&order=created_at.desc`);
         if (!myOffers || !myOffers.length) {
-          box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; text-align:center; padding:24px;">Your inbox is empty — when someone sends an offer or counter-offer, it will show up here! 🐾</p>`;
+          box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; text-align:center; padding:24px;">Your inbox is empty.. :c </p>`;
           return;
         }
 
