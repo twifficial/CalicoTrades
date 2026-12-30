@@ -1915,8 +1915,16 @@
         }
 
         box.innerHTML = myOffers.map(o => {
-          const raw = o.offered_pet;
-          const pets = (raw && !Array.isArray(raw) && Array.isArray(raw.pets)) ? raw.pets : normalizePetList(raw);
+                    const raw = o.offered_pet;
+          let pets = [];
+          if (raw && !Array.isArray(raw) && Array.isArray(raw.pets)) {
+            pets = raw.pets;
+          } else if (raw && !Array.isArray(raw) && Array.isArray(raw.offer_pets)) {
+            pets = raw.offer_pets;
+          } else {
+            pets = normalizePetList(raw);
+          }
+          pets = pets.filter(p => p && p.name);
           const noteMsg = (raw && !Array.isArray(raw) && raw.message) ? raw.message : "";
           const safeSender = o.sender.replace(/'/g, "\\'");
 
