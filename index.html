@@ -1065,6 +1065,28 @@
       `;
     }
     const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_wiki_thumbs_v5") || "{}");
+    
+        const PET_ICON_OVERRIDES = {
+      "Frost Dragon": "https://fandom.com",
+      "Shadow Dragon": "https://fandom.com",
+      "Bat Dragon": "https://fandom.com",
+      "Giraffe": "https://fandom.com",
+      "Evil Unicorn": "https://fandom.com",
+      "Owl": "https://fandom.com",
+      "Parrot": "https://fandom.com",
+      "Crow": "https://fandom.com",
+      "Turtle": "https://fandom.com",
+      "Kangaroo": "https://fandom.com",
+      "Cow": "https://fandom.com"
+    };
+
+        function getPetIconUrl(petName) {
+      if (PET_ICON_OVERRIDES[petName]) return PET_ICON_OVERRIDES[petName];
+      if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
+      const clean = encodeURIComponent(petName.trim().replace(/ /g, "_"));
+      const wikiHost = ["adoptme", "fandom", "com"].join(".");
+      return "https://" + wikiHost + "/wiki/Special:FilePath/" + clean + ".png?width=96";
+    }
 
     function getPetIconUrl(petName) {
       if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
