@@ -492,6 +492,13 @@
       <polygon points="47,60 53,60 50,64" fill="#ff7aa8"/>
       <path d="M44,66 Q50,71 56,66" stroke="#3d2831" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </symbol>
+        <symbol id="pink-offer-icon" viewBox="0 0 100 100">
+      <rect x="4" y="4" width="92" height="92" rx="18" fill="#ffffff" stroke="#f9a8d4" stroke-width="4"/>
+      <circle cx="50" cy="39" r="27" fill="#ec4899"/>
+      <path d="M41 32 C41 25, 59 25, 59 33 C59 38, 50 40, 50 46" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+      <circle cx="50" cy="55" r="3.6" fill="#ffffff"/>
+      <text x="50" y="87" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="22" letter-spacing="0.5" fill="#ec4899">OFFER</text>
+    </symbol>
   </svg>
 
   <header>
@@ -616,25 +623,38 @@
         </div>
       </div>
 
-      <div class="field">
-        <label>Pets You Are Looking For * </label>
-        <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
-        <div class="ac-list" id="wantAC"></div>
-        <div class="slot-header">
-          <div class="check-row" style="margin:0;">
-            <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
-            <label><input type="checkbox" value="R" class="want-mod"> Ride</label>
-            <label><input type="checkbox" value="N" class="want-mod"> Neon</label>
-            <label><input type="checkbox" value="M" class="want-mod"> Mega</label>
+            <div class="field">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">Pets You Are Looking For</label>
+          <label style="font-size:0.8rem; font-weight:800; color:var(--pink-dark); cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="openOffersToggle" onchange="toggleOpenOffersBox()"> Use Pink "OFFER" Icon
+          </label>
+        </div>
+
+        <div id="wantSectionWrap">
+          <input type="text" id="wantSearch" placeholder="Type pet name (e.g., Chicken, Parrot)..." autocomplete="off" oninput="filterPetAC('want')" onfocus="filterPetAC('want')">
+          <div class="ac-list" id="wantAC"></div>
+          <div class="slot-header">
+            <div class="check-row" style="margin:0;">
+              <label><input type="checkbox" value="F" class="want-mod"> Fly</label>
+              <label><input type="checkbox" value="R" class="want-mod"> Ride</label>
+              <label><input type="checkbox" value="N" class="want-mod"> Neon</label>
+              <label><input type="checkbox" value="M" class="want-mod"> Mega</label>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addPetToSlot('want')">+ Add Slot</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addPetToSlot('want')">+ Add Slot</button>
+          <div style="display:flex; justify-content:space-between; margin-top:6px;">
+            <span style="font-size:0.75rem; color:var(--muted);">Selected Looking For Pets:</span>
+            <span class="slot-counter" id="wantCount">0 / 18 slots</span>
+          </div>
+          <div class="slot-grid" id="wantSlotsGrid">
+            <span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>
+          </div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:6px;">
-          <span style="font-size:0.75rem; color:var(--muted);">Selected Looking For Pets:</span>
-          <span class="slot-counter" id="wantCount">0 / 18 slots</span>
-        </div>
-        <div class="slot-grid" id="wantSlotsGrid">
-          <span style="font-size:0.78rem; color:var(--muted);">No pets added yet — search above and click + Add Slot</span>
+
+        <div id="openOffersBanner" style="display:none; padding:12px; background:#fff1f5; border:1.5px dashed #f9a8d4; border-radius:12px; text-align:center;">
+          <svg style="width:52px; height:52px; display:block; margin:0 auto 4px;"><use href="#pink-offer-icon"/></svg>
+          <div style="font-size:0.82rem; font-weight:800; color:var(--pink-dark);">Listed as Taking Offers!</div>
         </div>
       </div>
 
@@ -934,6 +954,7 @@
     let currentUser = JSON.parse(localStorage.getItem("calico_user")) || null;
     let userVotes = JSON.parse(localStorage.getItem("calico_votes")) || {};
     let verifiedUsersMap = {};
+    let completedTradesMap = {};
     let allTrades = [];
     let selectedProps = []; // "N", "M", "F", "R", "NP"
     let selectedSide = "all"; // "all", "want", or "offer"
@@ -1242,7 +1263,7 @@
       renderTrades();
     }
 
-    async function loadTrades() {
+        async function loadTrades() {
       try {
         const profs = await sbFetch("profiles?select=username,roblox_verified");
         if (profs) {
@@ -1250,9 +1271,17 @@
           profs.forEach(p => verifiedUsersMap[p.username.toLowerCase()] = p.roblox_verified);
         }
 
-        const data = await sbFetch("trades?status=eq.active&order=created_at.desc");
-        document.getElementById("dbStatusBadge").textContent = "🟢 Real Time Trades";
-        allTrades = data || [];
+        const allRows = await sbFetch("trades?order=created_at.desc");
+        completedTradesMap = {};
+        (allRows || []).forEach(t => {
+          if (t.status === "traded" && t.owner) {
+            const key = t.owner.toLowerCase();
+            completedTradesMap[key] = (completedTradesMap[key] || 0) + 1;
+          }
+        });
+
+        document.getElementById("dbStatusBadge").textContent = "🟢 Live Database Connected";
+        allTrades = (allRows || []).filter(t => t.status === "active");
         renderTrades();
       } catch (e) {
         document.getElementById("dbStatusBadge").textContent = "🔴 Database Error";
@@ -1356,21 +1385,31 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(t => {
+            grid.innerHTML = filtered.map(t => {
         const offerList = normalizePetList(t.offer_pet);
         const wantList = normalizePetList(t.want_pet);
-        const isVerified = verifiedUsersMap[t.owner.toLowerCase()];
+        const ownerKey = t.owner.toLowerCase();
+        const isVerified = verifiedUsersMap[ownerKey];
+        const completedCount = completedTradesMap[ownerKey] || 0;
         const vTag = isVerified ? `<span class="verified-badge" title="Verified Roblox Account">✓ Verified</span>` : "";
+        const cTag = `<span style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:800; padding:2px 7px; border-radius:999px;" title="Trades Completed">✓ ${completedCount}</span>`;
         const myVote = userVotes[t.id];
-        const isMine = currentUser && currentUser.username.toLowerCase() === t.owner.toLowerCase();
+        const isMine = currentUser && currentUser.username.toLowerCase() === ownerKey;
+
+        const rightSideHtml = wantList.length === 0
+          ? `<div class="side-label">Looking For</div>
+             <svg style="width:62px; height:62px; margin:6px auto; display:block;" title="Taking Offers"><use href="#pink-offer-icon"/></svg>`
+          : `<div class="side-label">Looking For (${wantList.length})</div>
+             ${renderSidePets(wantList)}`;
 
         return `
           <div class="trade-card">
             <div class="card-header">
-              <div class="user-info">
+              <div class="user-info" style="flex-wrap:wrap; gap:5px;">
                 <svg class="cat-avatar" style="width:24px;height:24px;"><use href="#calico-cat-icon"/></svg>
                 <span>@${t.owner}</span>
                 ${vTag}
+                ${cTag}
               </div>
               <span style="color:var(--muted); font-size:0.75rem;">Adopt Me!</span>
             </div>
@@ -1381,14 +1420,13 @@
                 ${renderSidePets(offerList)}
               </div>
               <div class="side-box">
-                <div class="side-label">Looking For (${wantList.length})</div>
-                ${renderSidePets(wantList)}
+                ${rightSideHtml}
               </div>
             </div>
 
             ${t.note ? `<div class="note">💬 ${t.note}</div>` : ""}
 
-             ${!isMine ? `
+            ${!isMine ? `
               <div class="card-actions">
                 <button class="btn btn-success btn-sm" onclick="acceptListingDirectly(${t.id}, '${t.owner.replace(/'/g, "\\'")}')">✓ Accept</button>
                 <button class="btn btn-outline btn-sm" onclick="openMsgModal('${t.owner.replace(/'/g, "\\'")}')">💬 Message</button>
@@ -1452,25 +1490,45 @@
       });
     }
 
-        function handlePostClick() {
+            function toggleOpenOffersBox() {
+      const toggle = document.getElementById("openOffersToggle");
+      if (!toggle) return;
+      const isOpenOffers = toggle.checked;
+      document.getElementById("wantSectionWrap").style.display = isOpenOffers ? "none" : "block";
+      document.getElementById("openOffersBanner").style.display = isOpenOffers ? "block" : "none";
+    }
+
+    function handlePostClick() {
       if (!currentUser) { openAuthModal(); return; }
       slotLists.offer = [];
       slotLists.want = [];
       renderSlotGrid("offer");
       renderSlotGrid("want");
+      const toggle = document.getElementById("openOffersToggle");
+      if (toggle) {
+        toggle.checked = false;
+        toggleOpenOffersBox();
+      }
       document.getElementById("postError").style.display = "none";
       document.getElementById("postModal").classList.add("open");
     }
 
     async function submitTrade() {
+      const toggle = document.getElementById("openOffersToggle");
+      const isOpenOffers = toggle ? toggle.checked : false;
       if (document.getElementById("offerSearch").value.trim()) addPetToSlot("offer");
-      if (document.getElementById("wantSearch").value.trim()) addPetToSlot("want");
+      if (!isOpenOffers && document.getElementById("wantSearch").value.trim()) addPetToSlot("want");
 
       const note = document.getElementById("tradeNote").value.trim();
       const err = document.getElementById("postError");
 
-      if (!slotLists.offer.length || !slotLists.want.length) {
-        err.textContent = "Please add at least 1 pet to both Trading and Looking For.";
+      if (!slotLists.offer.length) {
+        err.textContent = "Please add at least 1 pet you are trading.";
+        err.style.display = "block";
+        return;
+      }
+      if (!isOpenOffers && !slotLists.want.length) {
+        err.textContent = "Please add Looking For pets, or check 'Use Pink OFFER Icon'.";
         err.style.display = "block";
         return;
       }
@@ -1486,7 +1544,7 @@
           body: JSON.stringify({
             owner: currentUser.username,
             offer_pet: slotLists.offer,
-            want_pet: slotLists.want,
+            want_pet: isOpenOffers ? [] : slotLists.want,
             note: note.replace(/</g, "&lt;")
           })
         });
