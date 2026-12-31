@@ -472,6 +472,26 @@
       font-weight: 800;
       animation: shakeWarning 0.35s ease-in-out;
     }
+        /* Green "New!" Highlight for Unread Offers & Chats */
+    .list-item.is-new {
+      border: 2px solid #10b981 !important;
+      background: #ecfdf5 !important;
+    }
+    body.dark-mode .list-item.is-new {
+      border: 2px solid #10b981 !important;
+      background: #064e3b !important;
+    }
+    .new-pill {
+      display: inline-block;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
 
   </style>
 </head>
@@ -1683,6 +1703,9 @@
 
     async function openChatThread(otherUser) {
       if (!currentUser) { openAuthModal(); return; }
+      const seenChats = JSON.parse(localStorage.getItem("calico_seen_chats") || "{}");
+      seenChats[otherUser.toLowerCase()] = Date.now();
+      localStorage.setItem("calico_seen_chats", JSON.stringify(seenChats));
       activeMsgRecipient = otherUser;
       document.getElementById("chatThreadTitle").textContent = "@" + otherUser;
       document.getElementById("chatThreadError").style.display = "none";
@@ -1922,46 +1945,93 @@
         `).join("");
       }
 
-      const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&order=created_at.desc`);
+            const seenOffers = JSON.parse(localStorage.getItem("calico_seen_offers") || "{}");
+      const seenChats = JSON.parse(localStorage.getItem("calico_seen_chats") || "{}");
+
+      // Fetch all trades once so Offers Received can display the visual listing pets too
+      const allTradesList = await sbFetch("trades?select=id,offer_pet,want_pet");
+      const tradesById = {};
+      (allTradesList || []).forEach(tr => { tradesById[tr.id] = tr; });
+
+      const myOffers = await sbFetch(`offers?trade_owner=ilike.${encodeURIComponent(currentUser.username)}&status=neq.pending_deal&order=created_at.desc`);
       const offerPane = document.getElementById("tab-offers");
       if (!myOffers || !myOffers.length) {
         offerPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No offers received yet.</p>`;
       } else {
-        offerPane.innerHTML = myOffers.map(o => `
-          <div class="list-item">
-            <div>
-              <strong>@${o.sender}</strong> offered <strong>${formatPetSummary(o.offered_pet)}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">Status: ${o.status.toUpperCase()}</div>
+        offerPane.innerHTML = myOffers.map(o => {
+          const raw = o.offered_pet;
+          let offeredPets = [];
+          if (raw && !Array.isArray(raw) && Array.isArray(raw.pets)) {
+            offeredPets = raw.pets;
+          } else if (raw && !Array.isArray(raw) && Array.isArray(raw.offer_pets)) {
+            offeredPets = raw.offer_pets;
+          } else {
+            offeredPets = normalizePetList(raw);
+          }
+          offeredPets = offeredPets.filter(p => p && p.name);
+
+          const linkedTrade = tradesById[o.trade_id];
+          const myListingPets = linkedTrade ? normalizePetList(linkedTrade.offer_pet) : [];
+          const isNew = o.status === "pending" && !seenOffers[o.id];
+          const safeSender = o.sender.replace(/'/g, "\\'");
+
+          return `
+            <div class="list-item ${isNew ? 'is-new' : ''}" id="offer-card-${o.id}" onclick="markOfferSeen(${o.id})" style="flex-direction:column; align-items:stretch; gap:10px; cursor:pointer;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <div style="display:flex; align-items:center; gap:7px; font-weight:800; color:var(--pink-dark);">
+                  <span>🎁 Offer from @${o.sender}</span>
+                  ${isNew ? `<span class="new-pill" id="offer-new-${o.id}">New!</span>` : ""}
+                </div>
+                <span style="font-size:0.72rem; font-weight:800; background:#fce7f3; color:#be185d; padding:2px 8px; border-radius:999px;">
+                  ${o.status.toUpperCase()}
+                </span>
+              </div>
+
+              <div class="trade-boxes">
+                <div class="side-box">
+                  <div class="side-label">THEIR OFFER (${offeredPets.length})</div>
+                  ${offeredPets.length ? renderSidePets(offeredPets) : `<span style="font-size:0.8rem; color:var(--muted);">Offer</span>`}
+                </div>
+                <div class="side-box">
+                  <div class="side-label">YOUR LISTING (${myListingPets.length})</div>
+                  ${myListingPets.length ? renderSidePets(myListingPets) : `<span style="font-size:0.8rem; color:var(--muted);">Listing #${o.trade_id || ""}</span>`}
+                </div>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;" onclick="event.stopPropagation();">
+                ${o.status === 'pending' ? `
+                  <button class="btn btn-success btn-sm" onclick="markOfferSeen(${o.id}); acceptInboxOffer(${o.id}, ${o.trade_id || 'null'}, '${safeSender}')">✓ Accept</button>
+                  <button class="btn btn-danger btn-sm" onclick="markOfferSeen(${o.id}); respondOffer(${o.id}, 'declined')">✕ Decline</button>
+                  <button class="btn btn-primary btn-sm" onclick="markOfferSeen(${o.id}); closeModal('profileModal'); openOfferModal(${o.trade_id})">🔄 Counter</button>
+                ` : ""}
+                <button class="btn btn-outline btn-sm" onclick="markOfferSeen(${o.id}); openChatThread('${safeSender}')">💬 Message</button>
+              </div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-outline btn-sm" onclick="openMsgModal('${o.sender}')">Reply</button>
-              ${o.status === 'pending' ? `
-                <button class="btn btn-success btn-sm" onclick="respondOffer(${o.id}, 'accepted')">Accept</button>
-                <button class="btn btn-danger btn-sm" onclick="respondOffer(${o.id}, 'declined')">Decline</button>
-              ` : ""}
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
-            const u = encodeURIComponent(currentUser.username);
+      const u = encodeURIComponent(currentUser.username);
       const msgs = await sbFetch(`messages?or=(sender.ilike.${u},recipient.ilike.${u})&order=created_at.desc`);
       const msgPane = document.getElementById("tab-messages");
       if (!msgs || !msgs.length) {
         msgPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No messages yet.</p>`;
       } else {
-        // Group messages by the other trader so each person appears only once (with their latest message)
         const threadsMap = new Map();
         msgs.forEach(m => {
           const isIncoming = m.recipient.toLowerCase() === currentUser.username.toLowerCase();
           const otherPerson = isIncoming ? m.sender : m.recipient;
           const key = otherPerson.toLowerCase();
           if (!threadsMap.has(key)) {
+            const msgTs = m.created_at ? new Date(m.created_at).getTime() : 0;
+            const lastReadTs = seenChats[key] || 0;
+            const isNewChat = isIncoming && msgTs > lastReadTs;
             threadsMap.set(key, {
               otherPerson,
               lastMsg: m.body,
               isIncoming,
-              createdAt: m.created_at
+              createdAt: m.created_at,
+              isNewChat
             });
           }
         });
@@ -1970,10 +2040,11 @@
           const safeOther = t.otherPerson.replace(/'/g, "\\'");
           const timeLabel = typeof formatChatTime === "function" ? formatChatTime(t.createdAt) : "";
           return `
-            <div class="list-item" style="cursor:pointer;" onclick="openChatThread('${safeOther}')">
+            <div class="list-item ${t.isNewChat ? 'is-new' : ''}" style="cursor:pointer;" onclick="openChatThread('${safeOther}')">
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:800; color:var(--pink-dark);">
                   <span>💬 @${t.otherPerson}</span>
+                  ${t.isNewChat ? `<span class="new-pill">New!</span>` : ""}
                   ${timeLabel ? `<span style="font-size:0.72rem; color:var(--muted); font-weight:600;">• ${timeLabel}</span>` : ""}
                 </div>
                 <div style="font-size:0.86rem; margin-top:3px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -2063,6 +2134,16 @@
         body: JSON.stringify({ status })
       });
       loadProfileData();
+    }
+        function markOfferSeen(offerId) {
+      const seenOffers = JSON.parse(localStorage.getItem("calico_seen_offers") || "{}");
+      seenOffers[offerId] = true;
+      localStorage.setItem("calico_seen_offers", JSON.stringify(seenOffers));
+
+      const card = document.getElementById("offer-card-" + offerId);
+      if (card) card.classList.remove("is-new");
+      const badge = document.getElementById("offer-new-" + offerId);
+      if (badge) badge.remove();
     }
             let activeAcceptedDeal = null;
     let pendingOutcomeType = null;
