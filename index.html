@@ -1065,129 +1065,95 @@
       `;
     }
 
-                       const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_official_thumbs_v2") || "{}");
+    const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_wiki_thumbs_v4") || "{}");
 
     function getPetIconUrl(petName) {
       if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
-      const slug = petName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-      const officialHost = ["sharedmedia", "playadopt", "me"].join(".");
-      return "https://" + officialHost + "/items/" + slug + ".png";
+      const clean = encodeURIComponent(petName.trim().replace(/ /g, "_"));
+      const wikiHost = ["adoptme", "fandom", "com"].join(".");
+      return "https://" + wikiHost + "/wiki/Special:FilePath/" + clean + "_Icon.png?width=96";
     }
 
     function handlePetImgError(imgEl, petName) {
-      if (imgEl.dataset.fetchedApi) {
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_SVG;
+      if (!imgEl.dataset.step) {
+        imgEl.dataset.step = "1";
+        const clean = encodeURIComponent(petName.trim().replace(/ /g, "_"));
+        const wikiHost = ["adoptme", "fandom", "com"].join(".");
+        imgEl.src = "https://" + wikiHost + "/wiki/Special:FilePath/" + clean + ".png?width=96";
         return;
       }
-      imgEl.dataset.fetchedApi = "1";
-      imgEl.src = FALLBACK_SVG; // show paw temporarily while fetching real URL
+      if (imgEl.dataset.step === "1") {
+        imgEl.dataset.step = "2";
+        imgEl.src = FALLBACK_SVG;
 
-      // Ask Adopt Me Wiki API for the pet's exact infobox render URL
-      const cb = "petImgCb_" + Math.random().toString(36).slice(2);
-      const wikiHost = ["adoptme", "fandom", "com"].join(".");
-      window[cb] = function(data) {
-        delete window[cb];
-        const pages = data && data.query && data.query.pages;
-        if (!pages) return;
-        const page = Object.values(pages)[0];
-        const thumbUrl = page && page.thumbnail && page.thumbnail.source;
-        if (thumbUrl) {
-          PET_THUMB_CACHE[petName] = thumbUrl;
-          localStorage.setItem("calico_official_thumbs_v2", JSON.stringify(PET_THUMB_CACHE));
-          document.querySelectorAll(`img[data-pet="${petName.replace(/"/g, '&quot;')}"]`).forEach(el => {
-            el.src = thumbUrl;
-          });
-        }
-      };
-
-      const s = document.createElement("script");
-      s.src = "https://" + wikiHost + "/api.php?action=query&titles=" + encodeURIComponent(petName.trim()) + "&prop=pageimages&pithumbsize=120&redirects=1&format=json&callback=" + cb;
-      document.body.appendChild(s);
+        // Fetch exact Wiki page infobox thumbnail via JSONP
+        const cb = "wikiThumbCb_" + Math.random().toString(36).slice(2);
+        const wikiHost = ["adoptme", "fandom", "com"].join(".");
+        window[cb] = function(data) {
+          delete window[cb];
+          const pages = data && data.query && data.query.pages;
+          if (!pages) return;
+          const page = Object.values(pages)[0];
+          const thumbUrl = page && page.thumbnail && page.thumbnail.source;
+          if (thumbUrl) {
+            PET_THUMB_CACHE[petName] = thumbUrl;
+            localStorage.setItem("calico_wiki_thumbs_v4", JSON.stringify(PET_THUMB_CACHE));
+            document.querySelectorAll(`img[data-pet="${petName.replace(/"/g, '&quot;')}"]`).forEach(el => {
+              el.src = thumbUrl;
+            });
+          }
+        };
+        const s = document.createElement("script");
+        s.src = "https://" + wikiHost + "/api.php?action=query&titles=" + encodeURIComponent(petName.trim()) + "&prop=pageimages&pithumbsize=120&redirects=1&format=json&callback=" + cb;
+        document.body.appendChild(s);
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.src = FALLBACK_SVG;
     }
 
-        async function loadOfficialPlayAdoptPets() {
+    function loadOfficialPlayAdoptPets() {
       document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets ready`;
 
-      const cached = localStorage.getItem("calico_official_pets_v2");
+      const cached = localStorage.getItem("calico_wiki_pets_v4");
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
           if (Date.now() - parsed.ts < 86400000 && parsed.pets.length > 200) {
             ALL_PETS = parsed.pets;
-            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Official Adopt Me! pets loaded`;
+            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
+            return;
           }
         } catch (e) {}
       }
 
-      // 1. Load full pet names & rarities if not cached yet
-      if (ALL_PETS.length < 200) {
-        const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
-        let fetchedMap = new Map();
-        ALL_PETS.forEach(p => fetchedMap.set(p.name, p));
-        let completed = 0;
+      const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
+      let fetchedMap = new Map();
+      ALL_PETS.forEach(p => fetchedMap.set(p.name, p));
+      let completed = 0;
 
-        rarities.forEach(rarity => {
-          const cbName = "wikiCb_" + rarity.replace(/[^a-zA-Z]/g, "");
-          window[cbName] = function(data) {
-            if (data && data.query && data.query.categorymembers) {
-              data.query.categorymembers.forEach(item => {
-                if (!item.title.includes(":") && !item.title.includes("/")) {
-                  fetchedMap.set(item.title, { name: item.title, rarity });
-                }
-              });
-            }
-            completed++;
-            if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
-              ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-              localStorage.setItem("calico_official_pets_v2", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
-              document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Official Adopt Me! pets loaded`;
-            }
-          };
-          const script = document.createElement("script");
-          const wikiHost = ["adoptme", "fandom", "com"].join(".");
-          script.src = "https://" + wikiHost + "/api.php?action=query&list=categorymembers&cmtitle=Category:" + encodeURIComponent(rarity + "_Pets") + "&cmlimit=500&format=json&callback=" + cbName;
-          document.body.appendChild(script);
-        });
-      }
-
-      // 2. Scrape official sharedmedia.playadopt.me image URLs via multi-proxy fallback
-      const targetUrl = "https://" + ["www", "playadopt", "me"].join(".") + "/discover/pets";
-      const proxies = [
-        "https://" + ["api", "codetabs", "com"].join(".") + "/v1/proxy?quest=" + encodeURIComponent(targetUrl),
-        "https://" + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(targetUrl)
-      ];
-
-      for (const proxyUrl of proxies) {
-        try {
-          const res = await fetch(proxyUrl);
-          if (!res.ok) continue;
-          const html = await res.text();
-          if (!html || !html.includes("sharedmedia.playadopt.me")) continue;
-
-          const imgRegex = /https:\/\/sharedmedia\.playadopt\.me\/items\/([a-z0-9_]+\.png)/gi;
-          let match;
-          let updated = false;
-
-          while ((match = imgRegex.exec(html)) !== null) {
-            const fullUrl = match[0];
-            const fileName = match[1].replace(".png", "");
-            ALL_PETS.forEach(p => {
-              const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-              if (fileName === slug || fileName.endsWith("_" + slug)) {
-                PET_THUMB_CACHE[p.name] = fullUrl;
-                updated = true;
+      rarities.forEach(rarity => {
+        const cbName = "wikiCb_" + rarity.replace(/[^a-zA-Z]/g, "");
+        window[cbName] = function(data) {
+          if (data && data.query && data.query.categorymembers) {
+            data.query.categorymembers.forEach(item => {
+              if (!item.title.includes(":") && !item.title.includes("/")) {
+                fetchedMap.set(item.title, { name: item.title, rarity });
               }
             });
           }
-
-          if (updated) {
-            localStorage.setItem("calico_official_thumbs_v2", JSON.stringify(PET_THUMB_CACHE));
-            renderTrades();
-            break; // Stop once one proxy succeeds
+          completed++;
+          if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
+            ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+            localStorage.setItem("calico_wiki_pets_v4", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
+            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
           }
-        } catch (e) {}
-      }
+        };
+        const script = document.createElement("script");
+        const wikiHost = ["adoptme", "fandom", "com"].join(".");
+        script.src = "https://" + wikiHost + "/api.php?action=query&list=categorymembers&cmtitle=Category:" + encodeURIComponent(rarity + "_Pets") + "&cmlimit=500&format=json&callback=" + cbName;
+        document.body.appendChild(script);
+      });
     }
             const SVG_NS = ["http://www", "w3", "org/2000/svg"].join(".");
     const FALLBACK_SVG = "data:image/svg+xml," + encodeURIComponent(
