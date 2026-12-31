@@ -1064,33 +1064,13 @@
         </div>
       `;
     }
-    const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_wiki_thumbs_v5") || "{}");
-    
-        const PET_ICON_OVERRIDES = {
-      "Frost Dragon": "https://fandom.com",
-      "Shadow Dragon": "https://fandom.com",
-      "Bat Dragon": "https://fandom.com",
-      "Giraffe": "https://fandom.com",
-      "Evil Unicorn": "https://fandom.com",
-      "Owl": "https://fandom.com",
-      "Parrot": "https://fandom.com",
-      "Crow": "https://fandom.com",
-      "Turtle": "https://fandom.com",
-      "Kangaroo": "https://fandom.com",
-      "Cow": "https://fandom.com"
-    };
+       const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_wiki_thumbs_v7") || "{}");
 
-        function getPetIconUrl(petName) {
-      if (PET_ICON_OVERRIDES[petName]) return PET_ICON_OVERRIDES[petName];
+    function getPetIconUrl(petName) {
       if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
       const clean = encodeURIComponent(petName.trim().replace(/ /g, "_"));
       const wikiHost = ["adoptme", "fandom", "com"].join(".");
       return "https://" + wikiHost + "/wiki/Special:FilePath/" + clean + ".png?width=96";
-    }
-
-    function getPetIconUrl(petName) {
-      if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
-      return FALLBACK_SVG;
     }
 
     function handlePetImgError(imgEl, petName) {
@@ -1101,7 +1081,7 @@
     function loadOfficialPlayAdoptPets() {
       document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets ready`;
 
-      const cached = localStorage.getItem("calico_wiki_pets_v5");
+      const cached = localStorage.getItem("calico_wiki_pets_v7");
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
@@ -1128,7 +1108,11 @@
               if (page.title && !page.title.includes(":") && !page.title.includes("/")) {
                 fetchedMap.set(page.title, { name: page.title, rarity });
                 if (page.thumbnail && page.thumbnail.source) {
-                  PET_THUMB_CACHE[page.title] = page.thumbnail.source;
+                  const src = page.thumbnail.source;
+                  const isBanner = /\.jpe?g|teaser|in-game|display|thumbnail/i.test(src);
+                  if (!isBanner) {
+                    PET_THUMB_CACHE[page.title] = src;
+                  }
                 }
               }
             });
@@ -1136,8 +1120,8 @@
           completed++;
           if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
             ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-            localStorage.setItem("calico_wiki_pets_v5", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
-            localStorage.setItem("calico_wiki_thumbs_v5", JSON.stringify(PET_THUMB_CACHE));
+            localStorage.setItem("calico_wiki_pets_v7", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
+            localStorage.setItem("calico_wiki_thumbs_v7", JSON.stringify(PET_THUMB_CACHE));
             document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets loaded`;
             renderTrades();
           }
@@ -1149,7 +1133,7 @@
           "https://" + wikiHost +
           "/api.php?action=query&generator=categorymembers&gcmtitle=Category:" +
           encodeURIComponent(rarity + "_Pets") +
-          "&gcmlimit=500&prop=pageimages&pithumbsize=120&format=json&callback=" +
+          "&gcmlimit=500&prop=pageimages&pilimit=max&pithumbsize=120&format=json&callback=" +
           cbName;
         document.body.appendChild(script);
       });
