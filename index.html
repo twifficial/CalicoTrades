@@ -1519,14 +1519,8 @@
       }
     }
 
-        function openMsgModal(recipient) {
-      if (!currentUser) { openAuthModal(); return; }
-      activeMsgRecipient = recipient;
-      document.getElementById("msgRecipientTitle").textContent = "@" + recipient;
-      document.getElementById("msgBody").value = "";
-      document.getElementById("msgError").style.display = "none";
-      document.getElementById("msgSentBanner").style.display = "none";
-      document.getElementById("msgModal").classList.add("open");
+            function openMsgModal(recipient) {
+      openChatThread(recipient);
     }
 
     async function sendMessage() {
