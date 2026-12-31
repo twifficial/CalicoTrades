@@ -1691,6 +1691,20 @@
       await renderChatThread(otherUser);
     }
 
+        function formatChatTime(isoString) {
+      if (!isoString) return "";
+      const date = new Date(isoString);
+      if (isNaN(date.getTime())) return "";
+
+      const now = new Date();
+      const isToday = date.toDateString() === now.toDateString();
+      const timeStr = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+      if (isToday) return timeStr;
+      const dateStr = date.toLocaleDateString([], { month: "short", day: "numeric" });
+      return `${dateStr}, ${timeStr}`;
+    }
+
     async function renderChatThread(otherUser) {
       const box = document.getElementById("chatThreadList");
       const me = encodeURIComponent(currentUser.username);
@@ -1708,9 +1722,13 @@
 
         box.innerHTML = rows.map(m => {
           const isMine = m.sender.toLowerCase() === currentUser.username.toLowerCase();
+          const sentTime = formatChatTime(m.created_at);
           return `
             <div class="chat-bubble ${isMine ? 'chat-mine' : 'chat-theirs'}">
-              <div class="chat-meta">${isMine ? 'You' : '@' + m.sender}</div>
+              <div class="chat-meta" style="display:flex; justify-content:space-between; gap:10px;">
+                <span>${isMine ? 'You' : '@' + m.sender}</span>
+                ${sentTime ? `<span style="font-weight:600; opacity:0.85;">${sentTime}</span>` : ""}
+              </div>
               <div>${m.body}</div>
             </div>
           `;
