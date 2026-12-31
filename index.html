@@ -1944,24 +1944,43 @@
         `).join("");
       }
 
-      const u = encodeURIComponent(currentUser.username);
+            const u = encodeURIComponent(currentUser.username);
       const msgs = await sbFetch(`messages?or=(sender.ilike.${u},recipient.ilike.${u})&order=created_at.desc`);
       const msgPane = document.getElementById("tab-messages");
       if (!msgs || !msgs.length) {
         msgPane.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">No messages yet.</p>`;
       } else {
-        msgPane.innerHTML = msgs.map(m => {
+        // Group messages by the other trader so each person appears only once (with their latest message)
+        const threadsMap = new Map();
+        msgs.forEach(m => {
           const isIncoming = m.recipient.toLowerCase() === currentUser.username.toLowerCase();
           const otherPerson = isIncoming ? m.sender : m.recipient;
+          const key = otherPerson.toLowerCase();
+          if (!threadsMap.has(key)) {
+            threadsMap.set(key, {
+              otherPerson,
+              lastMsg: m.body,
+              isIncoming,
+              createdAt: m.created_at
+            });
+          }
+        });
+
+        msgPane.innerHTML = Array.from(threadsMap.values()).map(t => {
+          const safeOther = t.otherPerson.replace(/'/g, "\\'");
+          const timeLabel = typeof formatChatTime === "function" ? formatChatTime(t.createdAt) : "";
           return `
-            <div class="list-item">
-              <div style="flex:1;">
-                <div style="font-size:0.8rem; font-weight:700; color:var(--pink-dark);">
-                  ${isIncoming ? `From @${m.sender}` : `To @${m.recipient}`}
+            <div class="list-item" style="cursor:pointer;" onclick="openChatThread('${safeOther}')">
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:800; color:var(--pink-dark);">
+                  <span>💬 @${t.otherPerson}</span>
+                  ${timeLabel ? `<span style="font-size:0.72rem; color:var(--muted); font-weight:600;">• ${timeLabel}</span>` : ""}
                 </div>
-                <div style="font-size:0.9rem; margin-top:2px;">${m.body}</div>
+                <div style="font-size:0.86rem; margin-top:3px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${t.isIncoming ? "" : "You: "}${t.lastMsg}
+                </div>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="openChatThread('${otherPerson}')">Reply</button>
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); openChatThread('${safeOther}')">Open Chat</button>
             </div>
           `;
         }).join("");
