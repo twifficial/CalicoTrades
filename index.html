@@ -1065,14 +1065,45 @@
       `;
     }
 
-                    const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_official_thumbs_v1") || "{}");
+                       const PET_THUMB_CACHE = JSON.parse(localStorage.getItem("calico_official_thumbs_v2") || "{}");
 
     function getPetIconUrl(petName) {
       if (PET_THUMB_CACHE[petName]) return PET_THUMB_CACHE[petName];
-      // Direct official PlayAdopt.me asset guess (works immediately for classic pets like giraffe.png, bat_dragon.png, etc.)
       const slug = petName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
       const officialHost = ["sharedmedia", "playadopt", "me"].join(".");
       return "https://" + officialHost + "/items/" + slug + ".png";
+    }
+
+    function handlePetImgError(imgEl, petName) {
+      if (imgEl.dataset.fetchedApi) {
+        imgEl.onerror = null;
+        imgEl.src = FALLBACK_SVG;
+        return;
+      }
+      imgEl.dataset.fetchedApi = "1";
+      imgEl.src = FALLBACK_SVG; // show paw temporarily while fetching real URL
+
+      // Ask Adopt Me Wiki API for the pet's exact infobox render URL
+      const cb = "petImgCb_" + Math.random().toString(36).slice(2);
+      const wikiHost = ["adoptme", "fandom", "com"].join(".");
+      window[cb] = function(data) {
+        delete window[cb];
+        const pages = data && data.query && data.query.pages;
+        if (!pages) return;
+        const page = Object.values(pages)[0];
+        const thumbUrl = page && page.thumbnail && page.thumbnail.source;
+        if (thumbUrl) {
+          PET_THUMB_CACHE[petName] = thumbUrl;
+          localStorage.setItem("calico_official_thumbs_v2", JSON.stringify(PET_THUMB_CACHE));
+          document.querySelectorAll(`img[data-pet="${petName.replace(/"/g, '&quot;')}"]`).forEach(el => {
+            el.src = thumbUrl;
+          });
+        }
+      };
+
+      const s = document.createElement("script");
+      s.src = "https://" + wikiHost + "/api.php?action=query&titles=" + encodeURIComponent(petName.trim()) + "&prop=pageimages&pithumbsize=120&redirects=1&format=json&callback=" + cb;
+      document.body.appendChild(s);
     }
 
     async function loadOfficialPlayAdoptPets() {
