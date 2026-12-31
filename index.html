@@ -1163,7 +1163,7 @@
       } catch (e) {}
     }
         const FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffe3ed'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='28'%3E🐾%3C/text%3E%3C/svg%3E";
-        const SVG_NS = ["http://www", "w3", "org/2000/svg"].join(".");
+            const SVG_NS = ["http://www", "w3", "org/2000/svg"].join(".");
     const FALLBACK_SVG = "data:image/svg+xml," + encodeURIComponent(
       `<svg xmlns="${SVG_NS}" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffe3ed"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="28">🐾</text></svg>`
     );
@@ -1187,18 +1187,7 @@
       imgEl.src = FALLBACK_SVG;
     }
 
-      list.innerHTML = matches.map(p => `
-        <div class="ac-item" onclick="selectPetAC('${prefix}', '${p.name.replace(/'/g, "\\'")}')">
-          <div class="ac-left">
-            <img referrerpolicy="no-referrer" data-pet="${p.name}" src="${getPetIconUrl(p.name)}" onerror="this.src='${FALLBACK_SVG}'" alt="">
-            <span>${p.name}</span>
-          </div>
-          <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">${p.rarity}</span>
-        </div>
-      `).join("");
-      list.classList.add("open");
-    }
-            function filterPetAC(prefix) {
+    function filterPetAC(prefix) {
       const input = document.getElementById(prefix + "Search");
       const list = document.getElementById(prefix + "AC");
       const q = input.value.trim().toLowerCase();
