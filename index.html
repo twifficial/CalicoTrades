@@ -1106,66 +1106,72 @@
       document.body.appendChild(s);
     }
 
-    async function loadOfficialPlayAdoptPets() {
-      // Show ready badge immediately so it never hangs
+        async function loadOfficialPlayAdoptPets() {
       document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Adopt Me! pets ready`;
 
-      // Check 24-hour cache first
-      const cached = localStorage.getItem("calico_official_pets_v1");
+      const cached = localStorage.getItem("calico_official_pets_v2");
       if (cached) {
         try {
           const parsed = JSON.parse(cached);
           if (Date.now() - parsed.ts < 86400000 && parsed.pets.length > 200) {
             ALL_PETS = parsed.pets;
             document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Official Adopt Me! pets loaded`;
-            return;
           }
         } catch (e) {}
       }
 
-      // First load the full pet list from Wiki categories if needed, then map official playadopt.me renders
-      const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
-      let fetchedMap = new Map();
-      ALL_PETS.forEach(p => fetchedMap.set(p.name, p));
-      let completed = 0;
+      // 1. Load full pet names & rarities if not cached yet
+      if (ALL_PETS.length < 200) {
+        const rarities = ["Common", "Uncommon", "Rare", "Ultra-Rare", "Legendary"];
+        let fetchedMap = new Map();
+        ALL_PETS.forEach(p => fetchedMap.set(p.name, p));
+        let completed = 0;
 
-      rarities.forEach(rarity => {
-        const cbName = "wikiCb_" + rarity.replace(/[^a-zA-Z]/g, "");
-        window[cbName] = function(data) {
-          if (data && data.query && data.query.categorymembers) {
-            data.query.categorymembers.forEach(item => {
-              if (!item.title.includes(":") && !item.title.includes("/")) {
-                fetchedMap.set(item.title, { name: item.title, rarity });
-              }
-            });
-          }
-          completed++;
-          if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
-            ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-            localStorage.setItem("calico_official_pets_v1", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
-            document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Official Adopt Me! pets loaded`;
-          }
-        };
-        const script = document.createElement("script");
-        const wikiHost = ["adoptme", "fandom", "com"].join(".");
-        script.src = "https://" + wikiHost + "/api.php?action=query&list=categorymembers&cmtitle=Category:" + encodeURIComponent(rarity + "_Pets") + "&cmlimit=500&format=json&callback=" + cbName;
-        document.body.appendChild(script);
-      });
+        rarities.forEach(rarity => {
+          const cbName = "wikiCb_" + rarity.replace(/[^a-zA-Z]/g, "");
+          window[cbName] = function(data) {
+            if (data && data.query && data.query.categorymembers) {
+              data.query.categorymembers.forEach(item => {
+                if (!item.title.includes(":") && !item.title.includes("/")) {
+                  fetchedMap.set(item.title, { name: item.title, rarity });
+                }
+              });
+            }
+            completed++;
+            if (completed === rarities.length && fetchedMap.size > ALL_PETS.length) {
+              ALL_PETS = Array.from(fetchedMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+              localStorage.setItem("calico_official_pets_v2", JSON.stringify({ ts: Date.now(), pets: ALL_PETS }));
+              document.getElementById("petCountBadge").textContent = `🐾 ${ALL_PETS.length} Official Adopt Me! pets loaded`;
+            }
+          };
+          const script = document.createElement("script");
+          const wikiHost = ["adoptme", "fandom", "com"].join(".");
+          script.src = "https://" + wikiHost + "/api.php?action=query&list=categorymembers&cmtitle=Category:" + encodeURIComponent(rarity + "_Pets") + "&cmlimit=500&format=json&callback=" + cbName;
+          document.body.appendChild(script);
+        });
+      }
 
-      // Fetch official sharedmedia.playadopt.me image URLs from playadopt.me/discover/pets
-      try {
-        const target = "https://" + ["www", "playadopt", "me"].join(".") + "/discover/pets";
-        const proxy = "https://" + ["api", "allorigins", "win"].join(".") + "/get?url=" + encodeURIComponent(target);
-        const res = await fetch(proxy);
-        const wrap = await res.json();
-        if (wrap && wrap.contents) {
+      // 2. Scrape official sharedmedia.playadopt.me image URLs via multi-proxy fallback
+      const targetUrl = "https://" + ["www", "playadopt", "me"].join(".") + "/discover/pets";
+      const proxies = [
+        "https://" + ["api", "codetabs", "com"].join(".") + "/v1/proxy?quest=" + encodeURIComponent(targetUrl),
+        "https://" + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(targetUrl)
+      ];
+
+      for (const proxyUrl of proxies) {
+        try {
+          const res = await fetch(proxyUrl);
+          if (!res.ok) continue;
+          const html = await res.text();
+          if (!html || !html.includes("sharedmedia.playadopt.me")) continue;
+
           const imgRegex = /https:\/\/sharedmedia\.playadopt\.me\/items\/([a-z0-9_]+\.png)/gi;
           let match;
           let updated = false;
-          while ((match = imgRegex.exec(wrap.contents)) !== null) {
+
+          while ((match = imgRegex.exec(html)) !== null) {
             const fullUrl = match[0];
             const fileName = match[1].replace(".png", "");
-            // Match filenames like "desert_2022_abyssinian_cat" to pet names like "Abyssinian Cat"
             ALL_PETS.forEach(p => {
               const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
               if (fileName === slug || fileName.endsWith("_" + slug)) {
@@ -1174,12 +1180,14 @@
               }
             });
           }
+
           if (updated) {
-            localStorage.setItem("calico_official_thumbs_v1", JSON.stringify(PET_THUMB_CACHE));
+            localStorage.setItem("calico_official_thumbs_v2", JSON.stringify(PET_THUMB_CACHE));
             renderTrades();
+            break; // Stop once one proxy succeeds
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
     }
             const SVG_NS = ["http://www", "w3", "org/2000/svg"].join(".");
     const FALLBACK_SVG = "data:image/svg+xml," + encodeURIComponent(
