@@ -461,6 +461,18 @@
       color: #f3f4f6 !important;
       border-color: #3b3556 !important;
     }
+        /* Shake Animation for Blocked Words */
+    @keyframes shakeWarning {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake-error {
+      color: #dc2626 !important;
+      font-weight: 800;
+      animation: shakeWarning 0.35s ease-in-out;
+    }
+
   </style>
 </head>
 <body>
@@ -1424,6 +1436,21 @@
     function containsLink(text) {
       return /(https?:\/\/|www\.|\.com|\.net|\.org|\.gg|\.io|roblox\.|discord\.)/i.test(text);
     }
+    function containsBadWords(text) {
+      const blockedWords = [
+        "fuck", "shit", "bitch", "asshole", "bastard", "dick", "pussy", "cunt",
+        "whore", "slut", "fag", "nigger", "nigga", "retard", "kys", "kill yourself",
+        "scam", "scammer", "beam", "beaming", "cookie log", "trust trade", "crosstrade", "cross trade"
+      ];
+      const lower = text.toLowerCase();
+      const stripped = lower.replace(/[^a-z0-9]/g, "");
+
+      return blockedWords.some(word => {
+        const cleanWord = word.replace(/[^a-z0-9]/g, "");
+        const wordRegex = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, "i");
+        return wordRegex.test(lower) || (cleanWord.length >= 4 && stripped.includes(cleanWord));
+      });
+    }
 
         function handlePostClick() {
       if (!currentUser) { openAuthModal(); return; }
@@ -1609,9 +1636,17 @@
       err.style.display = "none";
 
       if (!body || !activeMsgRecipient) return;
-      if (containsLink(body)) {
+            if (containsLink(body)) {
         err.textContent = "⚠️ Website links and URLs are blocked for scam protection!";
         err.style.display = "block";
+        return;
+      }
+      if (containsBadWords(body)) {
+        err.textContent = "Do not say this word.";
+        err.style.display = "block";
+        err.classList.remove("shake-error");
+        void err.offsetWidth; // restarts the shake animation every time
+        err.classList.add("shake-error");
         return;
       }
 
